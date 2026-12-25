@@ -43,7 +43,11 @@ concurrency:
 
 jobs:
   sync:
-    runs-on: ubuntu-latest
+    # Pinned: Ubuntu 24.04's GDAL 3.8 is the version the published COGs were
+    # made with, and it carries NASS's attribute table from the ERDAS .aux
+    # into the COG's sidecar. On ubuntu-26.04 (GDAL 3.12) a dry run of 2025
+    # found no attribute table.
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     permissions:
       contents: read
@@ -162,7 +166,7 @@ jobs:
   commit:
     needs: sync
     if: needs.sync.outputs.changed == 'true' && needs.sync.outputs.manual != 'true' && !inputs.dry_run
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
@@ -220,7 +224,7 @@ jobs:
   verify:
     needs: [sync, commit]
     if: always() && !inputs.dry_run && needs.sync.outputs.changed == 'true' && needs.sync.outputs.manual != 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -246,7 +250,7 @@ jobs:
   report:
     needs: [sync, commit, verify]
     if: always() && !inputs.dry_run
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       issues: write
     steps:

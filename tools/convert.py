@@ -266,12 +266,22 @@ def convert(year: int, work: Path, out_dir: Path, threads: int, keep: bool) -> d
     if not keep:
         zpath.unlink()
     info = gdalinfo(tif)
+    aux_src = tif.with_suffix(".aux")
+    if "rat" not in info and aux_src.exists():
+        # Some GDAL builds do not attach the ERDAS .aux's table to the
+        # GeoTIFF; read it from the .aux itself (HFA driver).
+        info = {**info, "rat": gdalinfo(aux_src).get("rat")}
     classes = classes_from(info)
     with rasterio.open(tif) as src:
         check_grid(src)
     cog = out_dir / str(year) / f"{year}_30m_cdls.tif"
     translate(tif, cog, threads)
     check_statistics(cog)
+    sidecar = Path(str(cog) + ".aux.xml")
+    if not (sidecar.exists() and "GDALRasterAttributeTable" in sidecar.read_text()):
+        raise SystemExit(f"{cog.name}: GDAL wrote no attribute-table sidecar; this GDAL "
+                         f"({gdal_version()}) does not carry NASS's table into the COG. "
+                         "The COGs were made with GDAL 3.8 (Ubuntu 24.04).")
     counts = compare(tif, cog, threads)
     named = {c["value"] for c in classes}
     unnamed = [v for v in np.flatnonzero(counts) if v not in named]
