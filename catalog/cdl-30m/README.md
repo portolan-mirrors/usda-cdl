@@ -253,7 +253,8 @@ The class dictionary below is NASS's: codes and names from the attribute table i
 - Pixel counts are not acreage estimates. NASS's FAQ: "Counting pixels and multiplying by the area of each pixel will result in biased area estimates and should be considered raw numbers needing bias correction." NASS's own CDL acreage figures "are not simple pixel counting but regression estimates using NASS survey data".
 - Double crops are their own classes (for example 26, "Dbl Crop WinWht/Soybeans"). NASS's FAQ: "The CDL Program is currently not equipped to monitor triple or quad cropping practices." A winter wheat field "planted in the Fall of 2009 will be identified in the 2010 CDL, as we consider the time of harvest as the current year of production."
 - From 2024 the 30 m files are resampled from NASS's 10 m map (see above), so 2023 to 2024 differences mix real change with a change of method.
-- NASS recoded the 1997 to 2013 archive in January 2014: "A new category named Grass/Pasture (code 176) collapses the following historical CDL categories: Pasture/Grass (code 62), Grassland Herbaceous (code 171), and Pasture/Hay (code 181)." Code 62 still has a name in the attribute tables; check `Years present` above.
+- NASS recoded the 1997 to 2013 archive in January 2014: "A new category named Grass/Pasture (code 176) collapses the following historical CDL categories: Pasture/Grass (code 62), Grassland Herbaceous (code 171), and Pasture/Hay (code 181)." Code 62 still has a name in the attribute tables of 2008-2021.
+- Legacy non-crop codes still hold pixels in some years: 63 Forest (2010); 87 Wetlands (2010). Include them in forest, wetland or other totals for those years.
 - Hawaii, Alaska and the territories are not in the national files. NASS publishes a separate Hawaii CDL ([release page](https://www.nass.usda.gov/Research_and_Science/Cropland/Release/index.php)), not mirrored here.
 
 ## Provenance

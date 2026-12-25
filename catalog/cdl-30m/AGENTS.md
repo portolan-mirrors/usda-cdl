@@ -70,11 +70,11 @@ from rasterio.windows import from_bounds
 base = 'https://data.source.coop/portolan-mirrors/usda-cdl/cdl-30m'
 bounds = (100005, 1950015, 130005, 1980015)   # EPSG:5070 metres, on the lattice
 grids = {}
-for year, era in ((2022, 'classified-30m'), (2023, 'classified-30m')):
+for year, era in ((2024, 'resampled-from-10m'), (2025, 'resampled-from-10m')):
     with rasterio.open(f'{base}/{era}/cdl-{year}/{year}_30m_cdls.tif') as src:
         win = from_bounds(*bounds, src.transform).round_offsets().round_lengths()
         grids[year] = src.read(1, window=win)
-a, b = grids[2022], grids[2023]
+a, b = grids[2024], grids[2025]
 print('corn to soybeans:', int(((a == 1) & (b == 5)).sum()), 'pixels')
 print('soybeans to corn:', int(((a == 5) & (b == 1)).sum()), 'pixels')
 ```

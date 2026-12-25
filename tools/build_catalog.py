@@ -296,6 +296,30 @@ def grid_note(years: list[Year]) -> str:
     return f"The grids are not all the same ({grid_groups(years)})."
 
 
+def legacy_note(years: list[Year], code: int | None, kind: str) -> str:
+    """Generated notes on the pre-2014 codes. kind "name": the years whose
+    attribute table still names `code`. kind "pixels": the non-crop and
+    other codes (61-65, 81-109) that hold pixels in fewer than half the
+    years, with those years."""
+    if kind == "name":
+        ys = [y.year for y in years if any(c["value"] == code for c in y.classes)]
+        if not ys:
+            return f"No year's attribute table names code {code} any more."
+        return f"Code {code} still has a name in the attribute tables of {spans(ys)}."
+    rows = []
+    for v in sorted({c["value"] for y in years for c in y.classes}):
+        if not (61 <= v <= 65 or 81 <= v <= 109):
+            continue
+        ys = [y.year for y in years for c in y.classes if c["value"] == v and c["pixels"]]
+        if ys and len(ys) < len(years) / 2:
+            name = next(c["name"] for y in years for c in y.classes if c["value"] == v)
+            rows.append(f"{v} {name} ({spans(ys)})")
+    if not rows:
+        return "No year uses the legacy non-crop codes."
+    return ("Legacy non-crop codes still hold pixels in some years: " + "; ".join(rows)
+            + ". Include them in forest, wetland or other totals for those years.")
+
+
 def claim_sql(sql: str) -> str:
     """A claim check for the line above: a query whose rows would disprove it.
     tests/test_doc_queries.py runs it. Only SQL goes inside the comment."""
@@ -862,7 +886,8 @@ WHERE "proj:transform"[1] <> 30 OR "proj:transform"[5] <> -30
         "- NASS recoded the 1997 to 2013 archive in January 2014: \"A new category named "
         "Grass/Pasture (code 176) collapses the following historical CDL categories: "
         "Pasture/Grass (code 62), Grassland Herbaceous (code 171), and Pasture/Hay (code 181).\" "
-        "Code 62 still has a name in the attribute tables; check `Years present` above.",
+        + legacy_note(years, 62, "name"),
+        "- " + legacy_note(years, None, "pixels"),
         "- Hawaii, Alaska and the territories are not in the national files. NASS publishes "
         f"a separate Hawaii CDL ([release page]({RELEASE_PAGE})), not mirrored here.",
         "",
@@ -961,11 +986,12 @@ def collection_agents(years: list[Year]) -> str:
         f"base = '{PUBLIC}/{COLL}'",
         "bounds = (100005, 1950015, 130005, 1980015)   # EPSG:5070 metres, on the lattice",
         "grids = {}",
-        "for year, era in ((2022, 'classified-30m'), (2023, 'classified-30m')):",
+        f"for year, era in (({years[-2].year}, '{years[-2].era['id']}'), "
+        f"({years[-1].year}, '{years[-1].era['id']}')):",
         "    with rasterio.open(f'{base}/{era}/cdl-{year}/{year}_30m_cdls.tif') as src:",
         "        win = from_bounds(*bounds, src.transform).round_offsets().round_lengths()",
         "        grids[year] = src.read(1, window=win)",
-        "a, b = grids[2022], grids[2023]",
+        f"a, b = grids[{years[-2].year}], grids[{years[-1].year}]",
         "print('corn to soybeans:', int(((a == 1) & (b == 5)).sum()), 'pixels')",
         "print('soybeans to corn:', int(((a == 5) & (b == 1)).sum()), 'pixels')",
         "```",
@@ -1008,7 +1034,9 @@ def era_docs(era: dict, ys: list[Year]) -> tuple[str, str]:
             "generic page every year, in 2022 a page for that year. 2023 has per-year FGDC "
             "and ISO 19115 files.",
             "NASS recoded the archive through 2013 in 2014 (code 176 Grass/Pasture replaced "
-            "62, 171 and 181), so codes are comparable across these years.",
+            "62, 171 and 181), so codes are comparable across these years, with one "
+            "exception: " + legacy_note(ys, None, "pixels")[0].lower()
+            + legacy_note(ys, None, "pixels")[1:],
         ]
     else:
         agents_body = [
