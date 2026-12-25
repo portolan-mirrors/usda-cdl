@@ -237,7 +237,17 @@ def colour_note(years: list[Year]) -> str:
     for y in sorted(years, key=lambda y: y.year):
         for c in y.classes:
             newest[c["value"]] = c["rgb"]
-    small = black = 0
+    def spans(ys: list[int]) -> str:
+        runs: list[list[int]] = []
+        for y in sorted(ys):
+            if runs and y == runs[-1][-1] + 1:
+                runs[-1].append(y)
+            else:
+                runs.append([y])
+        return ", ".join(f"{r[0]}" if len(r) == 1 else f"{r[0]}-{r[-1]}" for r in runs)
+
+    small = 0
+    black: dict[int, list[int]] = {}
     outright: dict[int, list[int]] = {}
     for v, rgb in newest.items():
         ref = channels(rgb)
@@ -248,18 +258,22 @@ def colour_note(years: list[Year]) -> str:
                 continue
             varied = True
             if c["rgb"] == "000000":
-                black += 1
+                black.setdefault(v, []).append(y.year)
             elif max(abs(a - b) for a, b in zip(channels(c["rgb"]), ref)) > 16:
                 outright.setdefault(v, []).append(y.year)
         small += varied
     parts = [f"{small} of {len(newest)} codes have a colour in some year that differs from "
              "the newest year's, almost always by a few levels"]
-    if black:
-        parts.append("some codes are black (`#000000`) in early years")
+    by_years: dict[str, list[int]] = {}
+    for v, ys in black.items():
+        by_years.setdefault(spans(ys), []).append(v)
+    if by_years:
+        parts.append("black (`#000000`) in some years: " + "; ".join(
+            f"code{'s' if len(vs) > 1 else ''} {', '.join(map(str, sorted(vs)))} in {span}"
+            for span, vs in sorted(by_years.items(), key=lambda kv: min(kv[1]))))
     if outright:
-        parts.append("and " + ", ".join(
-            f"code {v} has another colour in {', '.join(map(str, ys))}"
-            for v, ys in sorted(outright.items())))
+        parts.append("another colour outright: " + "; ".join(
+            f"code {v} in {spans(ys)}" for v, ys in sorted(outright.items())))
     return "; ".join(parts) + "."
 
 
