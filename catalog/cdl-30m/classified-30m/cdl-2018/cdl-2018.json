@@ -1092,8 +1092,8 @@
    ],
    "title": "Raster attribute table (GDAL .aux.xml sidecar)",
    "description": "NASS's class names and per-class pixel histogram, copied by GDAL from the attribute table that ships with NASS's GeoTIFF. GDAL reads it automatically when it sits beside the COG.",
-   "file:size": 15347,
-   "file:checksum": "1220f8accbb86b5c442ff3d0f474979fe8368e1c6e10c99a9e434adfdf355634f1cd"
+   "file:size": 20240,
+   "file:checksum": "1220e9815827e9d11f30cbdbf8c6dd3ae52cf23a0d143a9d5e951d9d6cecc05acb90"
   },
   "overview": {
    "href": "./overview.tif",

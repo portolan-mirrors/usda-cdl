@@ -35,6 +35,7 @@ import shutil
 import subprocess
 import sys
 import time
+import xml.etree.ElementTree as ET
 import zipfile
 import zlib
 from concurrent.futures import ThreadPoolExecutor
@@ -227,11 +228,55 @@ def check_statistics(cog: Path) -> None:
         raise SystemExit(f"{cog.name} lacks embedded {', '.join(missing)}")
 
 
-def check_sidecar(cog: Path) -> None:
-    """GDAL must have written NASS's attribute table beside the COG."""
+def rat_xml(rat: dict) -> ET.Element:
+    """A GDALRasterAttributeTable element holding gdalinfo -json's table as it is."""
+    el = ET.Element("GDALRasterAttributeTable", {
+        "Row0Min": f"{rat.get('row0Min', 0):g}", "BinSize": f"{rat.get('binSize', 1):g}",
+        "tableType": rat.get("tableType", "thematic")})
+    for f in rat["fieldDefn"]:
+        fd = ET.SubElement(el, "FieldDefn", {"index": str(f["index"])})
+        ET.SubElement(fd, "Name").text = f["name"]
+        ET.SubElement(fd, "Type").text = str(f["type"])
+        ET.SubElement(fd, "Usage").text = str(f["usage"])
+    for row in rat["row"]:
+        r = ET.SubElement(el, "Row", {"index": str(row["index"])})
+        for v in row["f"]:
+            ET.SubElement(r, "F").text = (f"{v:.0f}" if isinstance(v, float) and v.is_integer()
+                                          else str(v))
+    return el
+
+
+def write_sidecar(cog: Path, rat: dict) -> None:
+    """Put NASS's whole attribute table in the COG's .aux.xml. gdal_translate
+    with -stats keeps only the name columns (it drops the Histogram), so the
+    table GDAL wrote is replaced by the source's, every column and row as
+    NASS wrote them. The rest of the sidecar is kept."""
+    sidecar = Path(str(cog) + ".aux.xml")
+    root = ET.parse(sidecar).getroot() if sidecar.exists() else ET.Element("PAMDataset")
+    band = root.find("PAMRasterBand[@band='1']")
+    if band is None:
+        band = ET.SubElement(root, "PAMRasterBand", {"band": "1"})
+    for old in band.findall("GDALRasterAttributeTable"):
+        band.remove(old)
+    band.append(rat_xml(rat))
+    ET.indent(root)
+    sidecar.write_text(ET.tostring(root, encoding="unicode") + "\n")
+
+
+def check_sidecar(cog: Path, rat: dict | None = None) -> None:
+    """GDAL must read NASS's attribute table, with all its columns, from the
+    COG's sidecar."""
     sidecar = Path(str(cog) + ".aux.xml")
     if not (sidecar.exists() and "GDALRasterAttributeTable" in sidecar.read_text()):
-        raise SystemExit(f"{cog.name}: GDAL wrote no attribute-table sidecar")
+        raise SystemExit(f"{cog.name}: no attribute-table sidecar")
+    if rat is not None:
+        got = gdalinfo(cog).get("rat") or {}
+        want = [f["name"] for f in rat["fieldDefn"]]
+        names = [f["name"] for f in got.get("fieldDefn", [])]
+        if names != want or len(got.get("row", [])) != len(rat["row"]):
+            raise SystemExit(f"{cog.name}: the sidecar table has {names} and "
+                             f"{len(got.get('row', []))} rows, NASS's {want} and "
+                             f"{len(rat['row'])}")
 
 
 def compare(src_path: Path, cog_path: Path, threads: int) -> np.ndarray:
@@ -284,7 +329,8 @@ def convert(year: int, work: Path, out_dir: Path, threads: int, keep: bool) -> d
     cog = out_dir / str(year) / f"{year}_30m_cdls.tif"
     translate(tif, cog, threads)
     check_statistics(cog)
-    check_sidecar(cog)
+    write_sidecar(cog, info["rat"])
+    check_sidecar(cog, info["rat"])
     counts = compare(tif, cog, threads)
     named = {c["value"] for c in classes}
     unnamed = [v for v in np.flatnonzero(counts) if v not in named]
@@ -370,6 +416,9 @@ def main() -> int:
     ap.add_argument("--facts-only", action="store_true",
                     help="only add the local zip's sha256 and the release date to an "
                          "existing state")
+    ap.add_argument("--sidecar-only", action="store_true",
+                    help="only rewrite an existing COG's sidecar with NASS's full table, "
+                         "from the extracted GeoTIFF in --work, and update the state")
     ap.add_argument("--keep", action="store_true",
                     help="keep the zip and the extracted GeoTIFF")
     args = ap.parse_args()
@@ -382,6 +431,21 @@ def main() -> int:
                 raise SystemExit(f"{zpath} is not the zip the state describes")
             state["source"].update(source_facts(year, zpath))
             path.write_text(json.dumps(state, indent=1) + "\n")
+            continue
+        if args.sidecar_only:
+            path = STATE / f"cdl-{year}.json"
+            state = json.loads(path.read_text())
+            tif = args.work / "src" / str(year) / f"{year}_30m_cdls.tif"
+            cog = args.out / str(year) / state["cog"]["name"]
+            if digests(cog)["sha256"] != state["cog"]["sha256"]:
+                raise SystemExit(f"{cog} is not the COG the state describes")
+            rat = gdalinfo(tif)["rat"]
+            write_sidecar(cog, rat)
+            check_sidecar(cog, rat)
+            aux = Path(str(cog) + ".aux.xml")
+            state["aux"] = {"name": aux.name, **digests(aux)}
+            path.write_text(json.dumps(state, indent=1) + "\n")
+            print(f"{year}: sidecar rewritten ({state['aux']['size']:,} bytes)")
             continue
         convert(year, args.work, args.out, args.threads, args.keep)
     return 0

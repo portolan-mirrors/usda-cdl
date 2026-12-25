@@ -87,6 +87,25 @@ def test_translate_statistics(tmp: Path) -> None:
     check(abs(float(tags.get("STATISTICS_VALID_PERCENT", -1)) - 25) < 0.01,
           f"valid percent counts nodata 0 out, got {tags.get('STATISTICS_VALID_PERCENT')}")
     check(tags.get("STATISTICS_MINIMUM") == "5", "statistics recomputed, not copied")
+    # NASS's whole table (Histogram included) ends up in the sidecar.
+    rat_src = write(tmp / "rat.tif", data)
+    Path(str(rat_src) + ".aux.xml").write_text(
+        '<PAMDataset><PAMRasterBand band="1"><GDALRasterAttributeTable Row0Min="0" '
+        'BinSize="1" tableType="thematic">'
+        '<FieldDefn index="0"><Name>Histogram</Name><Type>1</Type><Usage>1</Usage></FieldDefn>'
+        '<FieldDefn index="1"><Name>Class_Names</Name><Type>2</Type><Usage>2</Usage></FieldDefn>'
+        + "".join(f'<Row index="{i}"><F>{c}</F><F>{n}</F></Row>' for i, (c, n) in
+                  enumerate([(196608, "Background"), (0, ""), (0, ""), (0, ""), (0, ""),
+                             (65536, "Soybeans")]))
+        + '</GDALRasterAttributeTable></PAMRasterBand></PAMDataset>')
+    rat = convert.gdalinfo(rat_src)["rat"]
+    rat_out = tmp / "out" / "rat_cog.tif"
+    convert.translate(rat_src, rat_out, 1)
+    convert.write_sidecar(rat_out, rat)
+    check(not raises(convert.check_sidecar, rat_out, rat), "the sidecar has NASS's columns")
+    got = convert.gdalinfo(rat_out)["rat"]
+    check([f["name"] for f in got["fieldDefn"]] == ["Histogram", "Class_Names"]
+          and got["row"][5]["f"] == [65536.0, "Soybeans"], f"sidecar table, got {got['row'][5:6]}")
     # A stale sidecar with a table must not survive a conversion whose
     # source has none.
     side = Path(str(out) + ".aux.xml")
