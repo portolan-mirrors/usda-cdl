@@ -196,8 +196,11 @@ def translate(src: Path, out: Path, threads: int) -> None:
     tmp = out.with_name(out.name + ".tmp.tif")
     for stale in (tmp, Path(str(tmp) + ".aux.xml")):
         stale.unlink(missing_ok=True)
+    # -stats recomputes the statistics with nodata 0. Without it the COG
+    # driver copies NASS's partial set from the .aux (no valid percent, and
+    # computed with Background counted as data).
     cmd = ["gdal_translate", "-q", "-of", "COG", "-a_srs", f"EPSG:{EPSG}",
-           "-a_nodata", str(NODATA)]
+           "-a_nodata", str(NODATA), "-stats"]
     for opt in COG_OPTIONS + [f"NUM_THREADS={threads}"]:
         cmd += ["-co", opt]
     t0 = time.time()

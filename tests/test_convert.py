@@ -4,6 +4,7 @@
 """
 from __future__ import annotations
 
+import shutil
 import sys
 import tempfile
 import zipfile
@@ -62,6 +63,30 @@ def test_check_statistics(tmp: Path) -> None:
     with rasterio.open(bare, "r+") as dst:
         dst.update_tags(1, **{t: "1" for t in convert.STAT_TAGS})
     check(not raises(convert.check_statistics, bare), "check_statistics accepts embedded tags")
+
+
+def test_translate_statistics(tmp: Path) -> None:
+    """translate() recomputes statistics with nodata 0 even when the source
+    carries a partial set in a sidecar, as NASS's .aux does."""
+    if not shutil.which("gdal_translate"):
+        print("skip translate test: no gdal_translate")
+        return
+    data = np.zeros((512, 512), np.uint8)
+    data[:128, :] = 5  # a quarter of the pixels are data
+    src = write(tmp / "nass.tif", data)
+    Path(str(src) + ".aux.xml").write_text(
+        '<PAMDataset><PAMRasterBand band="1"><Metadata>'
+        '<MDI key="STATISTICS_MAXIMUM">5</MDI><MDI key="STATISTICS_MEAN">1</MDI>'
+        '<MDI key="STATISTICS_MINIMUM">0</MDI><MDI key="STATISTICS_STDDEV">2</MDI>'
+        '</Metadata></PAMRasterBand></PAMDataset>')
+    out = tmp / "out" / "cog.tif"
+    convert.translate(src, out, 1)
+    check(not raises(convert.check_statistics, out), "translate embeds every statistic")
+    with rasterio.Env(GDAL_PAM_ENABLED="NO"), rasterio.open(out) as dst:
+        tags = dst.tags(1)
+    check(abs(float(tags.get("STATISTICS_VALID_PERCENT", -1)) - 25) < 0.01,
+          f"valid percent counts nodata 0 out, got {tags.get('STATISTICS_VALID_PERCENT')}")
+    check(tags.get("STATISTICS_MINIMUM") == "5", "statistics recomputed, not copied")
 
 
 def test_check_grid(tmp: Path) -> None:
@@ -135,6 +160,7 @@ def main() -> int:
         test_compare(tmp)
         test_check_grid(tmp)
         test_check_statistics(tmp)
+        test_translate_statistics(tmp)
         test_extract_crc(tmp)
     test_classes_from()
     test_overview_helpers()
