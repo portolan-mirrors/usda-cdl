@@ -360,7 +360,9 @@ def item_for(y: Year) -> dict:
         "data": {
             "href": f"./{cog['name']}",
             "type": COG,
-            "roles": ["data"],
+            # Also "visual": the COG keeps NASS's colour table, so it draws in
+            # NASS's colours as it is, at every zoom (it has internal overviews).
+            "roles": ["data", "visual"],
             "title": f"Cropland Data Layer {y.year}, 30 m class codes (COG)",
             "description": (
                 f"NASS's national 30 m CDL for {y.year} ({y.era['short']}), converted from "
@@ -395,7 +397,10 @@ def item_for(y: Year) -> dict:
         assets[key] = {
             "href": f"./{ov['name']}",
             "type": COG,
-            "roles": ["visual"] if crops else ["overview", "visual"],
+            # Not "visual": portolan-browser draws the item's best-scored COG
+            # (visual 8, overview 4), and the item page must draw the 30 m
+            # class codes, not this 611 m picture. The data asset is visual.
+            "roles": ["overview"],
             "title": (f"Crops only, {y.year}, web overview (about 611 m at the equator)" if crops
                       else f"All classes, {y.year}, web overview (about 611 m at the equator)"),
             "description": (
@@ -646,14 +651,14 @@ def collection_for(years: list[Year], thumb: Path) -> dict:
             "proj:code": ["EPSG:5070"],
         },
         "item_assets": {
-            "data": {"type": COG, "roles": ["data"], "title": "Class codes, 30 m (COG)",
+            "data": {"type": COG, "roles": ["data", "visual"], "title": "Class codes, 30 m (COG)",
                      "data_type": "uint8", "nodata": 0, "raster:spatial_resolution": 30,
                      "classification:classes": classes},
             "attributes": {"type": "application/xml", "roles": ["metadata"],
                            "title": "Raster attribute table (GDAL .aux.xml sidecar)"},
-            "overview": {"type": COG, "roles": ["overview", "visual"],
+            "overview": {"type": COG, "roles": ["overview"],
                          "title": "All classes, web overview"},
-            "overview-crops": {"type": COG, "roles": ["visual"],
+            "overview-crops": {"type": COG, "roles": ["overview"],
                                "title": "Crops only, web overview"},
             "source": {"type": "application/zip", "roles": ["source"],
                        "title": "NASS's national 30 m CDL zip"},

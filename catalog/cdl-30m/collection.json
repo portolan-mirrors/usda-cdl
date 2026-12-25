@@ -124,7 +124,8 @@
   "data": {
    "type": "image/tiff; application=geotiff; profile=cloud-optimized",
    "roles": [
-    "data"
+    "data",
+    "visual"
    ],
    "title": "Class codes, 30 m (COG)",
    "data_type": "uint8",
@@ -1089,15 +1090,14 @@
   "overview": {
    "type": "image/tiff; application=geotiff; profile=cloud-optimized",
    "roles": [
-    "overview",
-    "visual"
+    "overview"
    ],
    "title": "All classes, web overview"
   },
   "overview-crops": {
    "type": "image/tiff; application=geotiff; profile=cloud-optimized",
    "roles": [
-    "visual"
+    "overview"
    ],
    "title": "Crops only, web overview"
   },
@@ -1222,8 +1222,8 @@
    ],
    "title": "Item index (stac-geoparquet)",
    "description": "Every item of this collection, one row per year.",
-   "file:size": 73958,
-   "file:checksum": "12200a1c2edc668fecd69ed6c4e7c13f9b62a221e777163dd03210fd91c81173cb39"
+   "file:size": 73976,
+   "file:checksum": "1220fceed05f68918b4d2e8bb81dba9f9b9589d5a08a8c945d24ddc84da0255002b3"
   },
   "overview": {
    "href": "./resampled-from-10m/cdl-2025/overview.tif",

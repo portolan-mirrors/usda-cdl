@@ -125,7 +125,8 @@
    "href": "./2012_30m_cdls.tif",
    "type": "image/tiff; application=geotiff; profile=cloud-optimized",
    "roles": [
-    "data"
+    "data",
+    "visual"
    ],
    "title": "Cropland Data Layer 2012, 30 m class codes (COG)",
    "description": "NASS's national 30 m CDL for 2012 (classified at 30 m), converted from `2012_30m_cdls.tif` in NASS's zip to a cloud-optimized GeoTIFF: one uint8 band of NASS class codes, NASS's colour table embedded, DEFLATE, 512 px blocks, internal overviews by mode resampling, nodata 0 (Background), CRS tagged EPSG:5070. Every pixel was compared with NASS's file after conversion.",
@@ -1099,8 +1100,7 @@
    "href": "./overview.tif",
    "type": "image/tiff; application=geotiff; profile=cloud-optimized",
    "roles": [
-    "overview",
-    "visual"
+    "overview"
    ],
    "title": "All classes, 2012, web overview (about 611 m at the equator)",
    "description": "Every class, 8-bit RGBA in NASS's colours, alpha 0 elsewhere, in Web Mercator at zoom 8. Built from the COG's mode overviews by tools/make_overview.py. Its pixels are colours, not class codes: use the data asset for analysis.",
@@ -1150,7 +1150,7 @@
    "href": "./overview-crops.tif",
    "type": "image/tiff; application=geotiff; profile=cloud-optimized",
    "roles": [
-    "visual"
+    "overview"
    ],
    "title": "Crops only, 2012, web overview (about 611 m at the equator)",
    "description": "Only the codes NASS files under \"CROPS\" (1-60, 66-80, 196-255), 8-bit RGBA in NASS's colours, alpha 0 elsewhere, in Web Mercator at zoom 8. Built from the COG's mode overviews by tools/make_overview.py. Its pixels are colours, not class codes: use the data asset for analysis.",
