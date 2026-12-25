@@ -14,6 +14,7 @@ Run: python3 tests/test_links.py
 """
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -34,16 +35,32 @@ CI_LIGHT = os.environ.get("CI_LIGHT") == "1"
 DATA_SUFFIXES = (
     ".parquet", ".pmtiles", ".tif", ".tiff", ".copc.laz", ".laz", ".gpkg",
     ".zarr", ".geojsonl", ".shp", ".zip",
+    ".tif.aux.xml",  # GDAL's attribute-table sidecar of a COG
 )
+# NASS's documents, copied from each year's zip into its item's metadata/
+# directory. Matched by the exact item layout (cdl-30m/<era>/cdl-<year>/
+# metadata/<file>), which .gitignore names, not by suffix: a stray .htm
+# or .xml anywhere else is still checked.
+NASS_DOC = re.compile(r"^cdl-30m/[a-z0-9-]+/cdl-\d{4}/metadata/[^/]+$")
+
+
+def is_nass_doc(path: Path) -> bool:
+    try:
+        rel = path.resolve().relative_to(BASE.resolve()).as_posix()
+    except ValueError:
+        return False
+    return bool(NASS_DOC.match(rel))
 
 
 def is_remote(href: str) -> bool:
     return "://" in href or href.startswith(("#", "mailto:"))
 
 
-def is_unpublished_data(href: str) -> bool:
-    """True when href points at a file kept out of git on purpose."""
-    return CI_LIGHT and href.lower().endswith(DATA_SUFFIXES)
+def is_unpublished_data(href: str, doc: Path) -> bool:
+    """True when href (in the STAC document doc) points at a file kept out
+    of git on purpose."""
+    return CI_LIGHT and (href.lower().endswith(DATA_SUFFIXES)
+                         or is_nass_doc(doc.parent / href))
 
 
 def stac_documents() -> list[Path]:
@@ -87,7 +104,7 @@ for path in documents:
         href = asset.get("href", "")
         if not href or is_remote(href):
             continue
-        if is_unpublished_data(href):
+        if is_unpublished_data(href, path):
             skipped += 1
             continue
         checked += 1

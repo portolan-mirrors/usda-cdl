@@ -34,9 +34,12 @@ permissions:
   contents: read
 
 # One writer at a time, shared with publish.yml.
+# queue: max keeps every pending run: with the default, a queued publish
+# would cancel a pending sync (and the other way round).
 concurrency:
   group: catalog-write
   cancel-in-progress: false
+  queue: max
 
 jobs:
   sync:
@@ -123,6 +126,28 @@ jobs:
             catalog/cdl-30m/thumbnail.png
             work/sync/summary.json
           if-no-files-found: error
+
+      # Only main publishes, and only a tree built from what main still is:
+      # a dispatch from a branch, a rerun of an old run, or a merge to the
+      # generator or the states during the conversion all stop here, before
+      # the bucket changes, and fail the job so nothing is committed. Other
+      # commits on main (a README edit) do not stop it. GitHub's == in if:
+      # ignores case, so the branch is checked in the shell.
+      - name: Check this run may publish
+        if: steps.detect.outputs.changed == 'true' && steps.detect.outputs.manual != 'true' && !inputs.dry_run
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then echo "only main publishes, not $GITHUB_REF"; exit 1; fi
+          git fetch --quiet --no-tags origin main
+          changed=$(git diff --name-only "$SHA" FETCH_HEAD -- catalog state tools requirements.txt)
+          if [ -n "$changed" ]; then
+            echo "main changed these since $SHA, so this tree is stale:"
+            echo "$changed"
+            echo "run this workflow again (with the year set) from the current main"
+            exit 1
+          fi
 
       # publish.py uploads the year's files before any JSON, and refuses when
       # a declared file is neither on the runner nor already in the bucket.

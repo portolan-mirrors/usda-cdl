@@ -80,7 +80,7 @@ env -u AWS_PROFILE .venv/bin/python tools/publish.py --via-proxy --confirm
 ```
 
 `publish.py` runs `tools/preflight.py` first, uploads only changed files
-(data, then metadata, then the root catalog) and never deletes. This
+(data, leaf metadata, indexes, then the root catalog) and never deletes. This
 repository does not use `portolan push`.
 
 ### Sync
@@ -92,7 +92,8 @@ change stops the build on purpose and needs a person.
 
 ### Validation
 
-`python3 tests/run_all.py` after a build. `tests/test_doc_queries.py` runs
+`CI_LIGHT=1 python3 tests/run_all.py` after a build (without CI_LIGHT the link
+check needs every year's data files locally). `tests/test_doc_queries.py` runs
 the documented queries (published URLs, or `DOCS_BASE=catalog` for the
 local item index). Do not run `portolan check` with the data scope: it reads
 every COG (about 33 GB).

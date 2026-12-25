@@ -441,14 +441,15 @@ with tempfile.TemporaryDirectory() as tmp:
     check(keys_proxy == ["product/catalog.json"], f"proxied key, got {keys_proxy}")
 
 # Data before metadata, the root catalog last.
-from publish import Upload, absent_assets, phases  # noqa: E402
+from publish import Upload, absent_assets, phases, refuse_absent  # noqa: E402
 
 ups = [Upload(Path(n), f"p/{n}", "x") for n in
        ("catalog.json", "c/collection.json", "c/i/i.json", "c/i/data.tif", "c/README.md",
         "c/items.parquet")]
 order = [[u.key for u in batch] for batch in phases(ups, "p")]
-check(order == [["p/c/i/data.tif", "p/c/items.parquet"],
-                ["p/c/collection.json", "p/c/i/i.json", "p/c/README.md"],
+check(order == [["p/c/i/data.tif"],
+                ["p/c/i/i.json", "p/c/README.md"],
+                ["p/c/collection.json", "p/c/items.parquet"],
                 ["p/catalog.json"]], f"upload phases, got {order}")
 
 # A declared file that is neither local nor in the bucket at its size stops
@@ -467,6 +468,10 @@ with tempfile.TemporaryDirectory() as tmp:
     check(absent_assets(base, "p", {}) == [key], "a file that is nowhere is reported")
     check(absent_assets(base, "p", {key: (4, "e")}) == [key], "a size mismatch is reported")
     check(absent_assets(base, "p", {key: (5, "e")}) == [], "a published file is accepted")
+    check(refuse_absent(base, "p", None, confirm=True), "no listing refuses an upload")
+    check(not refuse_absent(base, "p", None, confirm=False), "no listing lets a dry run go on")
+    check(refuse_absent(base, "p", {}, confirm=False), "an empty bucket refuses even a dry run")
+    check(not refuse_absent(base, "p", {key: (5, "e")}, confirm=True), "a published file passes")
     write(item_dir / "a.tif", "12345")
     check(absent_assets(base, "p", {}) == [], "a local file is accepted")
 

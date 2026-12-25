@@ -66,6 +66,41 @@ try:
 except SystemExit:
     print("ok  forced year must exist")
 
+# Three due years with room for only one: nothing converts, exit 3, manual.
+import collections  # noqa: E402
+import os  # noqa: E402
+import shutil  # noqa: E402
+import tempfile  # noqa: E402
+import types  # noqa: E402
+
+with tempfile.TemporaryDirectory() as tmp:
+    out = Path(tmp) / "github_output"
+    saved = (upstream.probe, sync.load_states, sync.write_summary, shutil.disk_usage, sys.argv,
+             os.environ.get("GITHUB_OUTPUT"))
+    Usage = collections.namedtuple("Usage", "total used free")
+    calls = []
+    sys.modules["convert"] = types.SimpleNamespace(convert=lambda *a, **k: calls.append(a))
+    try:
+        upstream.probe = lambda: {2024: probe(10), 2025: probe(20), 2026: probe(30)}
+        sync.load_states = lambda: {}
+        sync.write_summary = lambda summary: None
+        shutil.disk_usage = lambda path: Usage(0, 0, 13e9)
+        os.environ["GITHUB_OUTPUT"] = str(out)
+        sys.argv = ["sync.py", "--work", f"{tmp}/w", "--cogs", f"{tmp}/c"]
+        rc = sync.main()
+        check("too little disk for three years", (rc, "manual=true" in out.read_text(), calls),
+              (sync.EXIT_MANUAL, True, []))
+        check("one year fits in 13 GB", sync.disk_shortfall(Path(tmp, "w"), Path(tmp, "c"), 1),
+              None)
+    finally:
+        (upstream.probe, sync.load_states, sync.write_summary, shutil.disk_usage, sys.argv,
+         gho) = saved
+        del sys.modules["convert"]
+        if gho is None:
+            os.environ.pop("GITHUB_OUTPUT", None)
+        else:
+            os.environ["GITHUB_OUTPUT"] = gho
+
 if failures:
     print("\n".join(f"FAIL {f}" for f in failures))
     sys.exit(1)

@@ -38,8 +38,9 @@ of the same years, by another publisher, is linked as related.
 
 ## Build
 
-Prerequisites: Python 3.12, GDAL's command-line tools (`apt install gdal-bin`),
-and Node.js for the STAC validator.
+Prerequisites: Python 3.12, [uv](https://docs.astral.sh/uv/), GDAL's
+command-line tools (`apt install gdal-bin`), and Node.js 22.12.0 or newer for
+the STAC validator.
 
 ```bash
 uv venv -p 3.12 .venv
@@ -50,11 +51,15 @@ python tools/convert.py 2008 2009 --work /scratch/cdl --out work/cogs
 python tools/make_overview.py 2008 2009 --cogs work/cogs
 python tools/make_thumbnail.py work/cogs/<newest year>/overview.tif
 python tools/build_catalog.py --data work/cogs
-python tests/run_all.py
+CI_LIGHT=1 python tests/run_all.py
 DOCS_BASE=catalog python tests/test_doc_queries.py
 ```
 
 Without `--data`, the build rewrites only the metadata, from `state/`.
+`state/` describes every year, so a machine that converted only some years
+gates with `CI_LIGHT=1`, which skips the link check of the git-ignored data
+files (COGs, overviews, sidecars, NASS documents). Without it, the link check
+needs every year's files under `work/cogs`.
 
 | Tool | Does |
 |---|---|
@@ -65,7 +70,7 @@ Without `--data`, the build rewrites only the metadata, from `state/`.
 | `tools/icon.py` | Draws the catalog icon from NASS's crop colours (not a USDA logo) |
 | `tools/build_catalog.py` | Writes every STAC object, index, README, agent guide and style |
 | `tools/story_county.py` | Runs the documented acreage recipe and records its output for the README |
-| `tools/sync.py` | Finds the years NASS added or reissued and runs the above for them |
+| `tools/sync.py` | Finds the years NASS added or reissued and runs `convert.py`, `make_overview.py`, `make_thumbnail.py` (when the newest year is due) and `build_catalog.py` for them |
 | `tools/preflight.py` | Refuses a publish of an incomplete tree or of files that do not match their metadata |
 | `tools/publish.py` | Uploads the catalog: data, then metadata, then the root |
 | `tools/compare_published.py` | Compares the publication with main, or detects a bucket ahead of git |
@@ -75,9 +80,13 @@ Without `--data`, the build rewrites only the metadata, from `state/`.
 `tools/publish.py` publishes `catalog/` and nothing else. `tools/build_catalog.py
 --data work/cogs` links each year's COG, sidecar, overviews and NASS documents
 into its item directory (git ignores them), so they upload with the metadata.
-Uploads go in three phases: data, then JSON and Markdown, then the root
-catalog. Change detection compares sizes and MD5s with the bucket listing;
-nothing is ever deleted.
+Uploads go in four phases, each only after the one before succeeded: data;
+item JSON and the other leaf documents; the indexes that point at them
+(`items.parquet`, the collection and subcatalog JSON); the root catalog.
+Change detection compares sizes and MD5s with the bucket listing, except for
+files of 64 MB or more (every COG), which upload in parts and are compared by
+size only: after rebuilding a COG to the same size, publish with `--force`.
+Nothing is ever deleted.
 
 From the VM, through the data.source.coop gateway:
 
@@ -125,11 +134,18 @@ needed" issue. To rebuild a year by hand on a larger machine:
 
 ```bash
 python tools/sync.py --year 2026 --work /scratch/cdl
-python tests/run_all.py
+CI_LIGHT=1 python tests/run_all.py
 eval "$(~/.cargo/bin/source-coop creds --format env)"
 env -u AWS_PROFILE python tools/publish.py --via-proxy --confirm
 git add state catalog && git commit -m "chore(sync): add the NASS Cropland Data Layer for 2026"
+git push origin main
 ```
+
+Push right after the publish: until `state/` on main has the year, the bucket
+is ahead of main, `publish.yml` refuses to publish, and the next sync treats
+the year as new again. If NASS reissues 2023, also run `python
+tools/story_county.py` and rebuild: the collection README quotes that
+recipe's output for 2023, and the docs check fails until the quote matches.
 
 GitHub disables a scheduled workflow after 60 days without repository
 activity, and NASS is quiet for most of the year. Check the Actions tab each

@@ -18,9 +18,11 @@ on:
 permissions:
   contents: read
 
+# Shared with sync.yml. queue: max keeps every pending run of either.
 concurrency:
   group: catalog-write
   cancel-in-progress: false
+  queue: max
 
 jobs:
   publish:

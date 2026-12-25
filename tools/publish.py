@@ -20,13 +20,16 @@ inherited from what a bucket listing can tell you:
   CONTENT_TYPES.
 - Multipart-uploaded objects have a compound ETag that is not an MD5. Those are
   compared on size alone.
-- ``--force`` skips the listing entirely.
+- ``--force`` uploads every file whatever the listing says. It still lists the
+  bucket when a declared file is missing locally, to check that it is there.
 
 **It never deletes.** Removing a file from the published directory does not
 unpublish it. Delete the object yourself if that is what you meant.
 
-If boto3 is missing or the listing fails, every file is treated as changed and
-a dry run still works offline. It never silently skips.
+If boto3 is missing or the listing fails, every file is treated as changed. A
+dry run still works offline, and says it could not check that the declared
+files missing locally are published; an upload with such files refuses. It
+never silently skips.
 
 Both AWS calls go through one session, built by ``aws_session`` from the
 optional ``profile`` and ``region`` keys. Source Cooperative wants a named
@@ -323,8 +326,9 @@ def is_transient(exc) -> bool:
 
 def remote_index(
     bucket: str, prefix: str, config: dict[str, str]
-) -> dict[str, tuple[int, str]]:
-    """Size and ETag for every object under the prefix, or {} when unreadable."""
+) -> dict[str, tuple[int, str]] | None:
+    """Size and ETag for every object under the prefix, or None when the
+    bucket cannot be listed (an empty bucket gives {})."""
     try:
         client = s3_client(aws_session(config), config)
         index = {}
@@ -335,11 +339,11 @@ def remote_index(
         return index
     except ImportError:
         print("note: boto3 is not installed; treating every file as changed")
-        return {}
+        return None
     except Exception as exc:  # noqa: BLE001 - any failure means "unknown"
         print(f"note: could not list s3://{bucket}/{prefix} ({exc});")
         print("      treating every file as changed")
-        return {}
+        return None
 
 
 def upload_all(session, bucket: str, uploads: list[Upload], config: dict[str, str] | None = None) -> list[str]:
@@ -427,14 +431,47 @@ def absent_assets(base: Path, prefix: str, index: dict[str, tuple[int, str]]) ->
 METADATA_SUFFIXES = (".json", ".md")
 
 
+def refuse_absent(base: Path, prefix: str, index: dict | None, confirm: bool) -> bool:
+    """True (and says why) when a declared file missing locally is not known
+    to be in the bucket at its declared size. Without a listing, an upload
+    refuses and a dry run only notes that it could not check."""
+    if index is None:
+        if confirm:
+            print("refusing to publish: declared files are missing locally and the bucket "
+                  "could not be listed to check they are published", file=sys.stderr)
+            return True
+        print("note: declared files are missing locally; without a bucket listing this "
+              "dry run cannot check that they are published")
+        return False
+    absent = absent_assets(base, prefix, index)
+    if absent:
+        print("refusing to publish: these assets are neither local nor in the bucket "
+              "with the declared size:", file=sys.stderr)
+        for key in absent:
+            print(f"  {key}", file=sys.stderr)
+        return True
+    return False
+
+
+def is_index(key: str) -> bool:
+    """Files that point readers at other published files: the item index and
+    every collection or catalog JSON."""
+    name = key.rsplit("/", 1)[-1]
+    return name in ("items.parquet", "collection.json", "catalog.json")
+
+
 def phases(uploads: list[Upload], prefix: str) -> list[list[Upload]]:
-    """Three upload batches, run one after the other: every data file, then
-    the metadata (JSON and Markdown) except the root catalog, then the root."""
+    """Four upload batches, run one after the other, each only if the one
+    before succeeded: the data files; the leaf metadata (item JSON, READMEs,
+    styles' JSON and the rest); the indexes that point at them (items.parquet
+    and the collection and subcatalog JSON); and last the root catalog."""
     root_key = f"{prefix}/catalog.json" if prefix else "catalog.json"
-    data = [u for u in uploads if not u.key.endswith(METADATA_SUFFIXES)]
-    meta = [u for u in uploads if u.key.endswith(METADATA_SUFFIXES) and u.key != root_key]
     root = [u for u in uploads if u.key == root_key]
-    return [batch for batch in (data, meta, root) if batch]
+    index = [u for u in uploads if is_index(u.key) and u.key != root_key]
+    rest = [u for u in uploads if not is_index(u.key)]
+    data = [u for u in rest if not u.key.endswith(METADATA_SUFFIXES)]
+    leaf = [u for u in rest if u.key.endswith(METADATA_SUFFIXES)]
+    return [batch for batch in (data, leaf, index, root) if batch]
 
 
 PROXY_ENDPOINT = "https://data.source.coop"
@@ -504,19 +541,16 @@ def main() -> int:
               file=sys.stderr)
         return 1
 
-    index = {} if args.force else remote_index(bucket, prefix, config)
-    changed = [u for u in uploads if args.force or not is_unchanged(u, index)]
-
     # A declared file that is not here must already be published, with the
-    # declared size: a sync run holds only the new year's files.
-    if not args.force:
-        absent = absent_assets(ROOT / config["publish_dir"], prefix, index)
-        if absent:
-            print("refusing to publish: these assets are neither local nor in the bucket "
-                  "with the declared size:", file=sys.stderr)
-            for key in absent:
-                print(f"  {key}", file=sys.stderr)
-            return 1
+    # declared size: a sync run holds only the new year's files. This holds
+    # with --force too, which only skips the change detection.
+    base = ROOT / config["publish_dir"]
+    from preflight import declared_files
+    missing_here = any(not path.exists() for path, _ in declared_files(base))
+    index = remote_index(bucket, prefix, config) if (missing_here or not args.force) else None
+    changed = [u for u in uploads if args.force or not is_unchanged(u, index or {})]
+    if missing_here and refuse_absent(base, prefix, index, args.confirm):
+        return 1
 
     print(f"publish_dir: {config['publish_dir']}/")
     print(f"target:      s3://{bucket}/{prefix}")

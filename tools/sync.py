@@ -13,10 +13,12 @@ with ``state/cdl-<year>.json``. NASS serves no ETag or checksum.
 * A year in the state that the page no longer links stays in the catalog,
   with a notice.
 
-For each due year the job checks the free disk first. A year needs the zip,
-the extracted GeoTIFF and the COG at once (measured peak below 7 GB); with
-less than ``NEED_GB`` free it converts nothing and exits 3, and the workflow
-opens an issue asking for a manual rebuild. Then it converts, builds the
+Before converting anything the job checks the free disk for every due year
+at once. Converting one year needs the zip and the extracted GeoTIFF, then
+the GeoTIFF and the COG (measured peak below 7 GB; ``NEED_GB`` leaves
+margin), and each converted year keeps its COG and overviews (``KEEP_GB``)
+until the publish. If the due years do not fit it converts nothing and exits
+3, and the workflow opens an issue asking for a manual rebuild. Then it converts, builds the
 overviews, renders the thumbnail when the newest year changed, and rebuilds
 the tree. The workflow gates, publishes and commits.
 
@@ -39,7 +41,8 @@ import upstream  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 STATE = ROOT / "state"
 SUMMARY = ROOT / "work" / "sync" / "summary.json"
-NEED_GB = 10
+NEED_GB = 10   # scratch for converting one year
+KEEP_GB = 2.5  # one converted year's COG, sidecar and overviews (largest so far 2.0 GB)
 EXIT_MANUAL = 3
 
 
@@ -84,6 +87,23 @@ def write_summary(summary: dict) -> None:
     SUMMARY.write_text(json.dumps(summary, indent=1) + "\n")
 
 
+def disk_shortfall(work: Path, cogs: Path, years: int) -> str | None:
+    """Why the due years will not fit on disk, or None when they do."""
+    cogs.mkdir(parents=True, exist_ok=True)
+    work_free = shutil.disk_usage(work).free / 1e9
+    cogs_free = shutil.disk_usage(cogs).free / 1e9
+    if os.stat(work).st_dev == os.stat(cogs).st_dev:
+        need = NEED_GB + KEEP_GB * years
+        if work_free < need:
+            return f"{work_free:.1f} GB free; {years} year(s) need {need:.1f} GB"
+        return None
+    if work_free < NEED_GB:
+        return f"{work_free:.1f} GB free in {work}; converting needs {NEED_GB} GB"
+    if cogs_free < KEEP_GB * years:
+        return f"{cogs_free:.1f} GB free in {cogs}; {years} year(s) need {KEEP_GB * years:.1f} GB"
+    return None
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--dry-run", action="store_true", help="print what is due and stop")
@@ -110,14 +130,14 @@ def main() -> int:
         return 0
 
     args.work.mkdir(parents=True, exist_ok=True)
-    free = shutil.disk_usage(args.work).free / 1e9
-    summary["disk_free_gb"] = round(free, 1)
-    if free < NEED_GB:
+    summary["disk_free_gb"] = round(shutil.disk_usage(args.work).free / 1e9, 1)
+    short = disk_shortfall(args.work, args.cogs, len(summary["due"]))
+    if short:
         summary["manual_rebuild"] = summary["due"]
         write_summary(summary)
         set_output(manual="true")
-        print(f"only {free:.1f} GB free in {args.work}; a year needs {NEED_GB} GB. "
-              "Rebuild by hand (README: How this mirror stays current).")
+        print(f"too little disk: {short}. Rebuild by hand (README: How this mirror "
+              "stays current).")
         return EXIT_MANUAL
 
     import build_catalog
