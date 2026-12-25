@@ -7,7 +7,7 @@
  "id": "resampled-from-10m",
  "title": "2024 onward: resampled from the 10 m CDL",
  "description": "From 2024 NASS classifies at 10 m with a random forest in Google Earth Engine. The 30 m files are, in the words of the ReadMe in each zip, \"a nearest neighbor resampling of the official 10-meter CDL\", offered \"to maintain consistency with historical CDL data\". The 10 m files are not in this mirror. Items 2024 to 2025. Read the [agent guide](AGENTS.md).",
- "updated": "2026-12-25T05:45:19Z",
+ "updated": "2026-12-25T06:41:49Z",
  "links": [
   {
    "rel": "root",

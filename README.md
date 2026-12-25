@@ -124,11 +124,14 @@ Most weeks nothing is due, and the job stops after about 19 requests.
 
 **Runner capacity.** One year needs the zip (up to 2.1 GB) and the extracted
 GeoTIFF (up to 3.4 GB) on disk, then the GeoTIFF and the COG (about 1.8 GB):
-`tools/sync.py` deletes the zip before it converts. On this
-repository's build VM, limited to 4 threads like a GitHub-hosted runner, the
-conversion of 2010 took 2 min 54 s and 1.7 GB of memory, and the pixel check
-took under 1 min. That fits a standard GitHub-hosted runner, so the sync
-converts in CI. Before converting anything, `tools/sync.py` checks the free
+`tools/sync.py` deletes the zip before it converts. A dry run of the sync
+for 2025 on a GitHub-hosted `ubuntu-24.04` runner (4 CPUs, 16 GB of memory,
+84 GB of free disk; run 51738935082 on 2026-12-25) took 8 min for the year:
+download 223 s, COG 160 s, pixel check 30 s, overviews 51 s. On this
+repository's build VM, limited to 4 threads, the conversion of 2010 used
+1.7 GB of memory. So the sync converts in CI. The workflows are pinned to
+`ubuntu-24.04`: its GDAL 3.8 made the published COGs, and on `ubuntu-26.04`
+(GDAL 3.12) the same dry run found no attribute table in NASS's GeoTIFF. Before converting anything, `tools/sync.py` checks the free
 disk for all due years at once: 10 GB of scratch for converting, plus 2.5 GB
 for each due year's COG and overviews (12.5 GB for one year when both share
 a filesystem). With less, it converts nothing and the workflow opens a

@@ -4,17 +4,17 @@
   "url": "https://www.nass.usda.gov/sites/default/files/Research_and_Science/Cropland/Release/datasets/2008_30m_cdls.zip",
   "size": 1813824795,
   "last_modified": "2026-10-05T17:20:28Z",
+  "sha256": "f88dcf9dbf26fbca88984cfe65ffc2a5ec7f5a8e18e1aa307be08330facd8f54",
+  "released": null,
   "member": "2008_30m_cdls.tif",
   "member_size": 2977621227,
-  "checked": "2026-12-25T05:32:11Z",
-  "sha256": "f88dcf9dbf26fbca88984cfe65ffc2a5ec7f5a8e18e1aa307be08330facd8f54",
-  "released": null
+  "checked": "2026-12-25T06:19:25Z"
  },
  "cog": {
   "name": "2008_30m_cdls.tif",
-  "size": 1718868367,
-  "sha256": "f0a1149791e2cb94df586bed8c07e1c169d92b94fe686833949b545a4cd76cb9",
-  "md5": "635ff554df7cb67eff017fbf61ec4a75",
+  "size": 1718868671,
+  "sha256": "946843ab098df92d32b85c34830b606fbfc9e5f5561772c4cacaab3148d99c54",
+  "md5": "90fd7ca4a22806799af7414c917c14b3",
   "shape": [
    96523,
    153811
@@ -57,15 +57,15 @@
    "BIGTIFF=IF_SAFER",
    "OVERVIEWS=IGNORE_EXISTING",
    "OVERVIEW_RESAMPLING=MODE",
-   "STATISTICS=NO"
+   "STATISTICS=YES"
   ],
   "gdal": "GDAL 3.8.4, released 2024/02/08"
  },
  "aux": {
   "name": "2008_30m_cdls.tif.aux.xml",
-  "size": 20469,
-  "sha256": "96aa591817018f281e006d035b588073bc82e8407861aaf414e397ad58f1d08d",
-  "md5": "555db0147ae4c79a7d5dc0fb66ad6308"
+  "size": 15347,
+  "sha256": "f8accbb86b5c442ff3d0f474979fe8368e1c6e10c99a9e434adfdf355634f1cd",
+  "md5": "a699a680052e472a1d8cb9c3cfe577d2"
  },
  "docs": [
   {
@@ -888,7 +888,7 @@
   }
  ],
  "pixels": 14846299153,
- "converted": "2026-12-25T05:32:20Z",
+ "converted": "2026-12-25T06:19:33Z",
  "overviews": {
   "overview": {
    "name": "overview.tif",

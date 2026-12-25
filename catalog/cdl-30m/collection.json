@@ -85,7 +85,7 @@
    ]
   }
  },
- "updated": "2026-12-25T05:54:06Z",
+ "updated": "2026-12-25T06:41:49Z",
  "cdl:source_updated": "2026-10-05T17:20:28Z",
  "sci:citation": "United States Department of Agriculture (USDA) National Agricultural Statistics Service (NASS), 20260227, 2025 Cropland Data Layer: USDA NASS, USDA NASS Marketing and Information Services Office, Washington, D.C.",
  "summaries": {
@@ -1222,8 +1222,8 @@
    ],
    "title": "Item index (stac-geoparquet)",
    "description": "Every item of this collection, one row per year.",
-   "file:size": 73966,
-   "file:checksum": "1220916a5fc01d1b38cf247d3bf4ce6ba29dcbbe00996cbb5000d920569157792063"
+   "file:size": 73438,
+   "file:checksum": "1220c9c99e3bd1cd368a9895f0723b4c5fcff8d7bddb9b2eef450f6c13abdf472f00"
   },
   "overview": {
    "href": "./resampled-from-10m/cdl-2025/overview.tif",

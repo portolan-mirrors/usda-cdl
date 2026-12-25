@@ -7,7 +7,7 @@
  "id": "usda-cdl",
  "title": "USDA NASS Cropland Data Layer",
  "description": "A Portolan mirror of the USDA National Agricultural Statistics Service's [Cropland Data Layer](https://www.nass.usda.gov/Research_and_Science/Cropland/sarsfaqs2.php), the annual crop-specific land cover map of the conterminous United States: every national 30 m year from 2008 to 2025 as cloud-optimized GeoTIFFs with NASS's class codes and colours. Read the [agent guide](AGENTS.md) before you query.",
- "updated": "2026-12-25T05:54:06Z",
+ "updated": "2026-12-25T06:41:49Z",
  "links": [
   {
    "rel": "root",

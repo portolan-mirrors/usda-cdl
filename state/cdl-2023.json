@@ -8,13 +8,13 @@
   "released": "2024-01-31",
   "member": "2023_30m_cdls.tif",
   "member_size": 3336468354,
-  "checked": "2026-12-25T05:45:08Z"
+  "checked": "2026-12-25T06:36:45Z"
  },
  "cog": {
   "name": "2023_30m_cdls.tif",
-  "size": 1887199272,
-  "sha256": "45972c8ad47df485272a5fdd501c8cd768aaa73edc3d3b409aacdc81cee4a616",
-  "md5": "0ad84352df38853d982a9aa0d62db602",
+  "size": 1887199576,
+  "sha256": "5b59d2a333ef4003498aeaa00f9f9f2198ef602876ed4c1d3396bdf468a0b67c",
+  "md5": "7c588d38bab7706d5246fabea12b929f",
   "shape": [
    96523,
    153811
@@ -57,15 +57,15 @@
    "BIGTIFF=IF_SAFER",
    "OVERVIEWS=IGNORE_EXISTING",
    "OVERVIEW_RESAMPLING=MODE",
-   "STATISTICS=NO"
+   "STATISTICS=YES"
   ],
   "gdal": "GDAL 3.8.4, released 2024/02/08"
  },
  "aux": {
   "name": "2023_30m_cdls.tif.aux.xml",
-  "size": 20488,
-  "sha256": "d451ba0c3f99f1010f437172e752db774887c5544528758b7c31822e35836739",
-  "md5": "07d097458a5ae88fd588f5f17ac369a2"
+  "size": 15335,
+  "sha256": "25f19ec71cfc0b4efed66b077af01079997bd0cec1baeea75a74041af7d95110",
+  "md5": "667a06d15e894660fef9897a521f3b3c"
  },
  "docs": [
   {
@@ -888,7 +888,7 @@
   }
  ],
  "pixels": 14846299153,
- "converted": "2026-12-25T05:45:14Z",
+ "converted": "2026-12-25T06:36:51Z",
  "overviews": {
   "overview": {
    "name": "overview.tif",

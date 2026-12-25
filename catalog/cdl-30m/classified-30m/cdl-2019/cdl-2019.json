@@ -129,8 +129,8 @@
    ],
    "title": "Cropland Data Layer 2019, 30 m class codes (COG)",
    "description": "NASS's national 30 m CDL for 2019 (classified at 30 m), converted from `2019_30m_cdls.tif` in NASS's zip to a cloud-optimized GeoTIFF: one uint8 band of NASS class codes, NASS's colour table embedded, DEFLATE, 512 px blocks, internal overviews by mode resampling, nodata 0 (Background), CRS tagged EPSG:5070. Every pixel was compared with NASS's file after conversion.",
-   "file:size": 1830878821,
-   "file:checksum": "12201719ac19d9d6113aedea5b287dd725026b09442177f034251b848b1978d96969",
+   "file:size": 1830879125,
+   "file:checksum": "1220638a19ef0a24c050bf2f2c5504b1848e2dbe76d4372cf2c796c038811f1080d3",
    "data_type": "uint8",
    "nodata": 0,
    "raster:spatial_resolution": 30,
@@ -1092,8 +1092,8 @@
    ],
    "title": "Raster attribute table (GDAL .aux.xml sidecar)",
    "description": "NASS's class names and per-class pixel histogram, copied by GDAL from the attribute table that ships with NASS's GeoTIFF. GDAL reads it automatically when it sits beside the COG.",
-   "file:size": 25475,
-   "file:checksum": "122081a25675211eff4e414b75aa13bda1de5ff9ea76afdf71eca1831bfa5036b058"
+   "file:size": 20333,
+   "file:checksum": "1220581389bee2429bca243bbe0b96b6e5c742e6292479d05a669fdc5f866b4b4503"
   },
   "overview": {
    "href": "./overview.tif",
