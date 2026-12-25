@@ -1,97 +1,142 @@
-# Portolan Catalog Template
+# USDA NASS Cropland Data Layer: Portolan mirror
 
-A starting point for a [Portolan](https://www.portolan-sdi.org/) catalog whose
-metadata lives in git. Click **Use this template**, work through
-[SETUP.md](SETUP.md), and you have a repository whose CI validates every change
-before it publishes.
+The build tools and the tracked metadata of a [Portolan](https://www.portolan-sdi.org/)
+catalog of the USDA National Agricultural Statistics Service's
+[Cropland Data Layer](https://www.nass.usda.gov/Research_and_Science/Cropland/sarsfaqs2.php)
+(CDL): the national 30 m crop-specific land cover map of the conterminous
+United States, one cloud-optimized GeoTIFF per year from 2008.
 
-**`catalog/` is the published catalog.** Everything in it is published.
-Everything outside it never is. That boundary is the whole publish contract,
-and `tools/publish.py` has no flag or config key that widens it.
+- Published catalog: <https://data.source.coop/portolan-mirrors/usda-cdl/catalog.json>
+  ([data browser](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/usda-cdl/catalog.json),
+  [Source Cooperative](https://source.coop/portolan-mirrors/usda-cdl))
+- Source: NASS's [release page](https://www.nass.usda.gov/Research_and_Science/Cropland/Release/index.php)
+- Tracking issue: [portolan-data#117](https://github.com/portolan-sdi/portolan-data/issues/117)
+- Contact: nissim@radiant.earth
 
-## Three kinds of file
+## What it publishes
 
-| Kind | Where | Example |
-|---|---|---|
-| Tracked and published | inside `catalog/` | STAC JSON, `README.md`, `AGENTS.md`, thumbnails, logos |
-| Tracked, never published | outside `catalog/` | `tools/`, `tests/`, `docs/`, this README, `catalog.publish.yaml` |
-| Neither | gitignored | GeoParquet, COGs, PMTiles, credentials |
+One collection, `cdl-30m`, with one STAC item per year, grouped by NASS's
+production method (classified at 30 m through 2023, resampled from the 10 m
+CDL from 2024). Each item has:
 
-The data lives in object storage next to the published metadata. The
-repository references it by URL and never stores it.
+- the year's COG: NASS's class codes and colour table, DEFLATE, 512 px blocks,
+  mode-resampled overviews, nodata 0, EPSG:5070. Every pixel is compared with
+  NASS's GeoTIFF after conversion;
+- NASS's attribute table (class names, histogram) as a GDAL `.aux.xml` sidecar;
+- two Web Mercator RGBA overviews (all classes; crop classes only);
+- NASS's metadata documents from the zip, and the zip itself linked in place.
 
-## Layout
+The collection has `items.parquet` (stac-geoparquet), the class dictionary in
+`classification:classes`, two MapLibre styles and a thumbnail.
 
-| Path | What it is |
-|---|---|
-| `catalog/` | The published tree, synced 1:1 to object storage |
-| `catalog.publish.yaml` | Where it publishes, and under what public URL |
-| `tools/publish.py` | The sync. Dry run by default |
-| `tools/upload_data.py` | The data upload. Dry run by default |
-| `tests/` | The gates CI runs on every pull request |
-| `docs/conformance.md` | Any validator finding this catalog accepts, and why |
-| `SETUP.md` | The checklist. Delete it when you are done |
+NASS serves each year only as a zip whose GeoTIFF is a deflated member, which
+no client can read by range, and NASS publishes no COG or STAC. So this mirror
+hosts converted copies rather than linking NASS's files. The 10 m CDL (2024
+on), the confidence, cultivated and crop frequency layers, and the Hawaii CDL
+are out of scope. An [Icechunk Zarr copy](https://source.coop/chill/usda-cropland-data-layer)
+of the same years, by another publisher, is linked as related.
 
-## Publish
+## Build
 
-```bash
-python3 tools/publish.py            # dry run: what would change
-python3 tools/publish.py --confirm  # upload; needs AWS credentials
-```
-
-It never deletes. Removing a file from `catalog/` does not unpublish it, so
-delete the object yourself if that is what you meant.
-
-## Upload the data
-
-The data is too large for git, so it lives outside `catalog/`.
-`tools/upload_data.py` carries it to the same bucket prefix. Set `data_dir` in
-`catalog.publish.yaml` to the directory that holds it.
+Prerequisites: Python 3.12, GDAL's command-line tools (`apt install gdal-bin`),
+and Node.js for the STAC validator.
 
 ```bash
-python3 tools/upload_data.py            # dry run: what would change
-python3 tools/upload_data.py --confirm  # upload; needs AWS credentials
-```
-
-Both scripts share one set of rules. `upload_data.py` imports the sentinel
-guard, the content types, the change detection, and the upload pool from
-`publish.py`. It changes one thing, the directory it walks. Only the suffixes
-in its allow-list upload, so staged scratch files stay out of the bucket.
-
-## Test
-
-```bash
-python3 tests/run_all.py
-```
-
-| Gate | What it checks |
-|---|---|
-| `test_setup.py` | Template placeholders are all edited, or all untouched |
-| `test_links.py` | Every relative link and asset href resolves |
-| `test_publish.py` | Nothing outside `catalog/` can be uploaded |
-| `test_upload_data.py` | Only staged files with an allowed suffix upload |
-| `test_stac_valid.py` | Valid STAC 1.1.0 and declared extensions, via `stac-node-validator` |
-| `test_conformance.py` | Portolan conformance, via `rashid` |
-
-Both validator gates fail when their tools are absent. CI installs both.
-For local runs, install them first (Node.js 22.12.0 or newer is required):
-
-```bash
-python -m pip install 'rashid>=0.5.2,<0.6.0'
+uv venv -p 3.12 .venv
+uv pip install -p .venv -r requirements.txt 'rashid>=0.5.2,<0.6.0'
 npm install --global stac-node-validator@2.0.0
+source .venv/bin/activate
+python tools/convert.py 2008 2009 --work /scratch/cdl --out work/cogs
+python tools/make_overview.py 2008 2009 --cogs work/cogs
+python tools/make_thumbnail.py work/cogs/<newest year>/overview.tif
+python tools/build_catalog.py --data work/cogs
+python tests/run_all.py
+DOCS_BASE=catalog python tests/test_doc_queries.py
 ```
 
-## What this template does not decide
+Without `--data`, the build rewrites only the metadata, from `state/`.
 
-How a published catalog points back at the repository that maintains it. Three
-encodings are in use across real catalogs and none is standardized, so this
-template ships none of them rather than freezing one in by default. The
-tradeoffs are in
-[portolan-spec#145](https://github.com/portolan-sdi/portolan-spec/issues/145)
-and in the
-[git-backed catalogs guidance](https://github.com/portolan-sdi/portolan-spec/blob/main/specs/best-practices/git-backed-catalogs.md).
+| Tool | Does |
+|---|---|
+| `tools/upstream.py` | Reads NASS's release page and HEADs each year's zip |
+| `tools/convert.py` | Downloads a year, writes the COG, compares every pixel, writes `state/cdl-<year>.json` |
+| `tools/make_overview.py` | Builds a year's two web overviews and its data footprint |
+| `tools/make_thumbnail.py` | Renders the collection thumbnail (the Corn Belt over Esri World Light Gray) |
+| `tools/icon.py` | Draws the catalog icon from NASS's crop colours (not a USDA logo) |
+| `tools/build_catalog.py` | Writes every STAC object, index, README, agent guide and style |
+| `tools/story_county.py` | Runs the documented acreage recipe and records its output for the README |
+| `tools/sync.py` | Finds the years NASS added or reissued and runs the above for them |
+| `tools/preflight.py` | Refuses a publish of an incomplete tree or of files that do not match their metadata |
+| `tools/publish.py` | Uploads the catalog: data, then metadata, then the root |
+| `tools/compare_published.py` | Compares the publication with main, or detects a bucket ahead of git |
+
+## Publishing
+
+`tools/publish.py` publishes `catalog/` and nothing else. `tools/build_catalog.py
+--data work/cogs` links each year's COG, sidecar, overviews and NASS documents
+into its item directory (git ignores them), so they upload with the metadata.
+Uploads go in three phases: data, then JSON and Markdown, then the root
+catalog. Change detection compares sizes and MD5s with the bucket listing;
+nothing is ever deleted.
+
+From the VM, through the data.source.coop gateway:
+
+```bash
+eval "$(~/.cargo/bin/source-coop creds --format env)"
+env -u AWS_PROFILE .venv/bin/python tools/publish.py --via-proxy            # dry run
+env -u AWS_PROFILE .venv/bin/python tools/publish.py --via-proxy --confirm
+```
+
+In CI, `.github/workflows/publish.yml` publishes main after every push with the
+org's OIDC role (`arn:aws:iam::939788573396:role/source-coop-portolan-mirrors`).
+The repository stores no secret.
+
+## How this mirror stays current
+
+NASS releases one CDL a year. Its FAQ dates every release from 2011 on, all
+between January 26 and February 27 of the following year. `.github/workflows/sync.yml`
+runs every Monday with no agent or person in the loop:
+
+1. It reads NASS's release page and sends one HEAD request per year's zip.
+2. A year that has no `state/` file is new. A year whose zip size changed was
+   reissued. Only these years are rebuilt. A changed `Last-Modified` with the
+   same size is only reported: NASS's site moved in October 2026 and rewrote
+   every date without changing the files.
+3. For each due year the runner downloads the zip, converts it, compares every
+   pixel, and builds the overviews. If the newest year changed, it renders the
+   thumbnail again. Then it regenerates the tree.
+4. The job gates the tree with the CI tests and publishes it: the new year's
+   files first, the root catalog last. A second job commits `state/` and the
+   tracked metadata. A third checks the publication against main and runs the
+   documented queries. A fourth opens an issue when something fails, and a
+   notice when a year was published.
+
+Most weeks nothing is due, and the job stops after about 19 requests.
+
+**Runner capacity.** One year needs the zip (up to 2.1 GB) and the extracted
+GeoTIFF (up to 3.4 GB) on disk, then the GeoTIFF and the COG (about 1.8 GB):
+`tools/sync.py` deletes the zip before it converts. On this
+repository's build VM, limited to 4 threads like a GitHub-hosted runner, the
+conversion of 2010 took 2 min 54 s and 1.7 GB of memory, and the pixel check
+took under 1 min. That fits a standard GitHub-hosted runner, so the sync
+converts in CI. Before converting, `tools/sync.py` checks for 10 GB of free
+disk. With less, it converts nothing and the workflow opens a "Manual rebuild
+needed" issue. To rebuild a year by hand on a larger machine:
+
+```bash
+python tools/sync.py --year 2026 --work /scratch/cdl
+python tests/run_all.py
+eval "$(~/.cargo/bin/source-coop creds --format env)"
+env -u AWS_PROFILE python tools/publish.py --via-proxy --confirm
+git add state catalog && git commit -m "chore(sync): add the NASS Cropland Data Layer for 2026"
+```
+
+GitHub disables a scheduled workflow after 60 days without repository
+activity, and NASS is quiet for most of the year. Check the Actions tab each
+February, and re-enable the schedule if GitHub disabled it.
 
 ## License
 
-Apache-2.0, covering the tooling in this repository. The data you catalog
-carries its own license, which belongs in `catalog/README.md`.
+The code in this repository is under the [LICENSE](LICENSE). The data is
+NASS's: "The USDA NASS Cropland Data Layer is considered public domain and
+free to redistribute" ([NASS metadata](https://www.nass.usda.gov/Research_and_Science/Cropland/metadata/metadata_CDL25_FGDC-STD-001-1998.htm)).
