@@ -1,0 +1,329 @@
+"""Convert one year's national 30 m CDL from NASS's zip into a COG, and record it.
+
+Steps, for one year:
+
+1. Download ``<year>_30m_cdls.zip`` from NASS (skipped when a local copy has
+   the size NASS's HEAD reports).
+2. Extract the GeoTIFF, its ERDAS ``.aux`` (which holds NASS's raster
+   attribute table: the class names) and NASS's metadata documents. The
+   ``.tif.ovr`` pyramids are not extracted: the COG builds its own.
+3. Check the CRS is NAD83 / Conus Albers (EPSG:5070) and the grid is 30 m.
+4. Write the COG with ``gdal_translate -of COG``: DEFLATE, 512 px blocks,
+   mode-resampled internal overviews, nodata 0 (NASS's "Background"), the CRS
+   tagged as EPSG:5070, the colour table kept. GDAL writes the attribute
+   table to a ``.tif.aux.xml`` sidecar, published next to the COG.
+5. Compare every pixel of the COG with the source, block by block, and count
+   the pixels of each class on the way. Any difference stops the run.
+6. Hash the outputs and write ``state/cdl-<year>.json``, which is all that
+   tools/build_catalog.py needs to describe the year.
+
+    python tools/convert.py 2023 --work /scratch/usda-cdl --out work/cogs
+
+Peak disk use is the zip, the extracted GeoTIFF and the COG (about 7.5 GB for
+a year); see the README's sync section for the measurements.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+import zipfile
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
+import rasterio
+from rasterio.crs import CRS
+from rasterio.windows import Window
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import upstream  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+STATE = ROOT / "state"
+EPSG = 5070
+NODATA = 0
+# Members of the zip that are documentation, copied as they are.
+DOC_SUFFIXES = (".htm", ".html", ".xml", ".txt")
+COG_OPTIONS = ["COMPRESS=DEFLATE", "LEVEL=6", "BLOCKSIZE=512", "BIGTIFF=IF_SAFER",
+               "OVERVIEWS=IGNORE_EXISTING", "OVERVIEW_RESAMPLING=MODE",
+               "STATISTICS=NO"]
+
+
+def now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def digests(path: Path) -> dict:
+    sha, md5 = hashlib.sha256(), hashlib.md5()  # noqa: S324 - ETag check, not security
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 22), b""):
+            sha.update(chunk)
+            md5.update(chunk)
+    return {"size": path.stat().st_size, "sha256": sha.hexdigest(), "md5": md5.hexdigest()}
+
+
+def download(year: int, url: str, size: int, dest: Path) -> Path:
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if dest.exists() and dest.stat().st_size == size:
+        print(f"{year}: zip already here ({size:,} bytes)", flush=True)
+        return dest
+    part = dest.with_suffix(".part")
+    t0 = time.time()
+    with upstream.request(url) as resp, part.open("wb") as out:
+        shutil.copyfileobj(resp, out, 1 << 22)
+    got = part.stat().st_size
+    if got != size:
+        raise SystemExit(f"{year}: downloaded {got:,} bytes, NASS announced {size:,}")
+    part.rename(dest)
+    print(f"{year}: downloaded {size:,} bytes in {time.time() - t0:.0f} s", flush=True)
+    return dest
+
+
+def extract(year: int, zpath: Path, dest: Path) -> tuple[Path, list[Path]]:
+    """The GeoTIFF (with its .aux) and NASS's documents, extracted to dest."""
+    dest.mkdir(parents=True, exist_ok=True)
+    tif_name = f"{year}_30m_cdls.tif"
+    docs = []
+    with zipfile.ZipFile(zpath) as z:
+        names = z.namelist()
+        if tif_name not in names:
+            raise SystemExit(f"{zpath.name} has no {tif_name}: {names}")
+        for name in names:
+            base = Path(name).name
+            keep_raster = base in (tif_name, f"{year}_30m_cdls.aux")
+            # The ESRI .tif.xml is an ArcGIS lineage stub, not metadata.
+            keep_doc = base.lower().endswith(DOC_SUFFIXES) and not base.endswith(".tif.xml")
+            if not (keep_raster or keep_doc) or name.endswith("/"):
+                continue
+            target = dest / base
+            if not (target.exists() and target.stat().st_size == z.getinfo(name).file_size):
+                with z.open(name) as src, target.open("wb") as out:
+                    shutil.copyfileobj(src, out, 1 << 22)
+            if keep_doc:
+                docs.append(target)
+    return dest / tif_name, sorted(docs)
+
+
+def gdalinfo(path: Path) -> dict:
+    out = subprocess.run(["gdalinfo", "-json", str(path)], check=True,
+                         capture_output=True, text=True).stdout
+    return json.loads(out)
+
+
+def classes_from(info: dict) -> list[dict]:
+    """NASS's classes: every attribute-table row with a name, its colour from
+    the embedded colour table. The table's column order differs between years
+    (Class_Names first in 2024 on, Histogram first before), so look it up."""
+    band = info["bands"][0]
+    rat = info.get("rat")
+    if not rat:
+        raise SystemExit("the GeoTIFF has no raster attribute table (class names)")
+    fields = [f["name"].lower() for f in rat["fieldDefn"]]
+    try:
+        name_at = fields.index("class_names")
+    except ValueError:
+        raise SystemExit(f"no Class_Names column in the attribute table: {fields}") from None
+    colours = band["colorTable"]["entries"]
+    out = []
+    for row in rat["row"]:
+        value = int(row["index"])
+        name = str(row["f"][name_at]).strip()
+        if not name:
+            continue
+        r, g, b = colours[value][:3]
+        out.append({"value": value, "name": name, "rgb": f"{r:02X}{g:02X}{b:02X}"})
+    return out
+
+
+def check_grid(src) -> None:
+    """NAD83 / Conus Albers, 30 m, north up, one uint8 band. NASS writes the
+    CRS without an EPSG code in some years, so compare the projection's
+    parameters rather than its name; the COG is then tagged EPSG:5070."""
+    want = CRS.from_epsg(EPSG).to_dict()
+    got = src.crs.to_dict()
+    if got.get("proj") != want["proj"] or got.get("datum", got.get("ellps")) not in (
+            "NAD83", "GRS80"):
+        raise SystemExit(f"CRS is not NAD83 Albers: {got}")
+    for key in ("lat_0", "lon_0", "lat_1", "lat_2", "x_0", "y_0"):
+        if abs(float(got.get(key, 0)) - float(want.get(key, 0))) > 1e-9:
+            raise SystemExit(f"CRS parameter {key} is {got.get(key)}, "
+                             f"EPSG:{EPSG} has {want.get(key)}")
+    t = src.transform
+    if (t.a, t.e, t.b, t.d) != (30.0, -30.0, 0.0, 0.0):
+        raise SystemExit(f"not a north-up 30 m grid: {t}")
+    if src.count != 1 or src.dtypes[0] != "uint8":
+        raise SystemExit(f"expected one uint8 band, got {src.count} x {src.dtypes}")
+
+
+def translate(src: Path, out: Path, threads: int) -> None:
+    out.parent.mkdir(parents=True, exist_ok=True)
+    tmp = out.with_name(out.name + ".tmp.tif")
+    for stale in (tmp, Path(str(tmp) + ".aux.xml")):
+        stale.unlink(missing_ok=True)
+    cmd = ["gdal_translate", "-q", "-of", "COG", "-a_srs", f"EPSG:{EPSG}",
+           "-a_nodata", str(NODATA)]
+    for opt in COG_OPTIONS + [f"NUM_THREADS={threads}"]:
+        cmd += ["-co", opt]
+    t0 = time.time()
+    subprocess.run(cmd + [str(src), str(tmp)], check=True,
+                   env=dict(os.environ, GDAL_PAM_ENABLED="YES", GDAL_CACHEMAX="1024"))
+    tmp.rename(out)
+    aux = Path(str(tmp) + ".aux.xml")
+    if aux.exists():
+        aux.rename(Path(str(out) + ".aux.xml"))
+    print(f"  COG written in {time.time() - t0:.0f} s", flush=True)
+
+
+def compare(src_path: Path, cog_path: Path, threads: int) -> np.ndarray:
+    """Pixel counts per class value, after checking every pixel is equal."""
+    with rasterio.open(src_path) as src:
+        height, width = src.height, src.width
+    rows = 1024
+    bands = [(r, min(rows, height - r)) for r in range(0, height, rows)]
+
+    def one(band):
+        r, h = band
+        win = Window(0, r, width, h)
+        with rasterio.Env(GDAL_CACHEMAX=64), rasterio.open(src_path) as a, \
+                rasterio.open(cog_path) as b:
+            x, y = a.read(1, window=win), b.read(1, window=win)
+        if not np.array_equal(x, y):
+            bad = int((x != y).sum())
+            raise SystemExit(f"{bad:,} pixels differ in rows {r}..{r + h}")
+        return np.bincount(y.ravel(), minlength=256)
+
+    t0 = time.time()
+    with ThreadPoolExecutor(threads) as pool:
+        counts = sum(pool.map(one, bands))
+    print(f"  every pixel equal ({height:,} x {width:,}), {time.time() - t0:.0f} s", flush=True)
+    return counts
+
+
+def convert(year: int, work: Path, out_dir: Path, threads: int, keep: bool) -> dict:
+    links = upstream.zip_links(upstream.release_page())
+    if year not in links:
+        raise SystemExit(f"NASS's release page links no {year} national 30 m zip")
+    head = upstream.head(links[year])
+    zpath = download(year, head["url"], head["size"], work / "zips" / f"{year}_30m_cdls.zip")
+    src_dir = work / "src" / str(year)
+    tif, docs = extract(year, zpath, src_dir)
+    facts = source_facts(year, zpath)
+    if not keep:
+        zpath.unlink()
+    info = gdalinfo(tif)
+    classes = classes_from(info)
+    with rasterio.open(tif) as src:
+        check_grid(src)
+    cog = out_dir / str(year) / f"{year}_30m_cdls.tif"
+    translate(tif, cog, threads)
+    counts = compare(tif, cog, threads)
+    named = {c["value"] for c in classes}
+    unnamed = [v for v in np.flatnonzero(counts) if v not in named]
+    if unnamed:
+        raise SystemExit(f"pixels with values NASS's table does not name: {unnamed}")
+    for c in classes:
+        c["pixels"] = int(counts[c["value"]])
+    with rasterio.open(cog) as dst:
+        t = dst.transform
+        bounds = list(dst.bounds)
+        from rasterio.warp import transform_bounds
+        wgs84 = [round(v, 6) for v in transform_bounds(dst.crs, "EPSG:4326", *bounds,
+                                                       densify_pts=101)]
+        overviews = dst.overviews(1)
+        shape = [dst.height, dst.width]
+    doc_dir = out_dir / str(year) / "metadata"
+    doc_dir.mkdir(parents=True, exist_ok=True)
+    doc_state = []
+    for d in docs:
+        shutil.copyfile(d, doc_dir / d.name)
+        doc_state.append({"name": d.name, **digests(doc_dir / d.name)})
+    aux = Path(str(cog) + ".aux.xml")
+    state = {
+        "year": year,
+        "source": {**head, **facts, "member": tif.name, "member_size": tif.stat().st_size,
+                   "checked": now()},
+        "cog": {"name": cog.name, **digests(cog), "shape": shape,
+                "transform": [t.a, t.b, t.c, t.d, t.e, t.f], "bbox_5070": bounds,
+                "bbox": wgs84, "overview_factors": overviews,
+                "options": COG_OPTIONS, "gdal": gdal_version()},
+        "aux": {"name": aux.name, **digests(aux)} if aux.exists() else None,
+        "docs": doc_state,
+        "classes": classes,
+        "pixels": int(counts.sum()),
+        "converted": now(),
+    }
+    STATE.mkdir(exist_ok=True)
+    path = STATE / f"cdl-{year}.json"
+    path.write_text(json.dumps(state, indent=1) + "\n")
+    if not keep:
+        shutil.rmtree(src_dir)
+    print(f"{year}: {path.relative_to(ROOT)} written", flush=True)
+    return state
+
+
+FAQ = "https://www.nass.usda.gov/Research_and_Science/Cropland/sarsfaqs2.php"
+
+
+def release_dates() -> dict[int, str]:
+    """Year -> release date, from the FAQ's "The <year> CDL product was
+    released <Month D, YYYY>" sentences (NASS states none before 2011)."""
+    import html
+    import re
+    with upstream.request(FAQ) as resp:
+        text = html.unescape(re.sub(r"<[^>]+>", " ", resp.read().decode("utf-8", "replace")))
+    text = re.sub(r"\s+", " ", text)
+    out = {}
+    for m in re.finditer(r"The (\d{4}) CDL (?:product )?was released (?:on )?"
+                         r"([A-Z][a-z]+ \d{1,2}, \d{4})", text):
+        out[int(m.group(1))] = datetime.strptime(m.group(2), "%B %d, %Y").strftime("%Y-%m-%d")
+    return out
+
+
+def source_facts(year: int, zpath: Path) -> dict:
+    """The zip's sha256 and NASS's stated release date of the year."""
+    z = digests(zpath)
+    return {"sha256": z["sha256"], "released": release_dates().get(year)}
+
+
+def gdal_version() -> str:
+    return subprocess.run(["gdal_translate", "--version"], check=True, capture_output=True,
+                          text=True).stdout.strip()
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("years", nargs="+", type=int)
+    ap.add_argument("--work", type=Path, required=True,
+                    help="scratch directory for the zip and the extracted GeoTIFF")
+    ap.add_argument("--out", type=Path, default=ROOT / "work" / "cogs",
+                    help="where the COG, its sidecar and the documents go")
+    ap.add_argument("--threads", type=int, default=os.cpu_count() or 2)
+    ap.add_argument("--facts-only", action="store_true",
+                    help="only add the local zip's sha256 and the release date to an "
+                         "existing state")
+    ap.add_argument("--keep", action="store_true",
+                    help="keep the zip and the extracted GeoTIFF")
+    args = ap.parse_args()
+    for year in args.years:
+        if args.facts_only:
+            path = STATE / f"cdl-{year}.json"
+            state = json.loads(path.read_text())
+            zpath = args.work / "zips" / f"{year}_30m_cdls.zip"
+            if zpath.stat().st_size != state["source"]["size"]:
+                raise SystemExit(f"{zpath} is not the zip the state describes")
+            state["source"].update(source_facts(year, zpath))
+            path.write_text(json.dumps(state, indent=1) + "\n")
+            continue
+        convert(year, args.work, args.out, args.threads, args.keep)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
