@@ -36,3 +36,12 @@ __pycache__/
 *.pyc
 .venv/
 .ruff_cache/
+
+# Built by tools/ and published, never committed: each year's COG, sidecar,
+# overviews and NASS documents (linked in by build_catalog.py --data), and the
+# item index. Item JSON, styles and the thumbnail are tracked.
+catalog/cdl-30m/*/cdl-*/metadata/
+catalog/cdl-30m/*/cdl-*/*.xml
+/work
+grades/
+/.roborev/

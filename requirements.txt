@@ -1,0 +1,10 @@
+# Build and sync tooling. GDAL's command-line tools (gdal_translate, gdalwarp,
+# gdalinfo) come from the system: apt install gdal-bin.
+boto3>=1.40
+duckdb>=1.4
+numpy>=2
+pillow>=11
+pyarrow>=20
+pyyaml>=6
+rasterio>=1.4
+rustac>=0.9

@@ -28,47 +28,71 @@ Files between `ops-sync` markers are synced from [portolan-ops](https://github.c
 One canonical home per fact. If a value like a color, URL, or policy line exists in portolan-ops, link to it rather than copying it.
 <!-- ops-sync:end -->
 
-## This Repository
+# USDA NASS Cropland Data Layer: git-backed Portolan mirror
 
-A template for a git-backed Portolan catalog. Repositories created from it
-inherit everything here, so a mistake in this file propagates.
+The tools and the tracked metadata of a Portolan catalog of NASS's national
+30 m Cropland Data Layer, one COG per year from 2008, published to Source
+Cooperative at `s3://portolan-mirrors/usda-cdl` and served at
+<https://data.source.coop/portolan-mirrors/usda-cdl/catalog.json>.
+Tracking issue: [portolan-data#117](https://github.com/portolan-sdi/portolan-data/issues/117).
+Contact: nissim@radiant.earth.
 
-### The publish boundary
+NASS publishes each year only as a zip whose GeoTIFF is a deflated member,
+which no client can read by range. This mirror hosts the converted COGs, so
+it holds data, not only metadata (about 33 GB).
 
-`catalog/` is the published catalog. Everything in it is published, and
-nothing outside it ever is. Do not move a file into `catalog/` to make it
-publish, and do not add a path outside `publish_dir` to `tools/publish.py`.
-The boundary is the only thing standing between a scratch file and a public
-bucket, and it holds because it is structural rather than a list of
-exclusions.
+### Edit the generator, not its output
 
-### Data never enters git
+`tools/build_catalog.py` writes every STAC object, README.md and AGENTS.md
+under `catalog/`, the two styles and `items.parquet`, from `state/`.
+`tools/make_thumbnail.py` renders the thumbnail and `tools/icon.py` the icon.
+Nothing under `catalog/` is hand-written: edit the generator, run it, and
+commit its output. `tests/test_generated.py` fails when a rebuild would
+change a tracked file.
 
-Never commit a GeoParquet, COG, PMTiles, Zarr, or COPC file. If a gate needs
-bytes to check, generate them in CI. Git keeps every version of a binary
-forever and deleting it later reclaims nothing.
+### State
 
-### The conformance allow-list
+`state/cdl-<year>.json` holds everything the build needs about a year:
+NASS's zip (URL, size, Last-Modified, sha256, release date), the COG (size,
+sha256, md5, grid), the sidecar, overviews and NASS documents with their
+digests, and NASS's classes with pixel counts. `tools/convert.py` and
+`tools/make_overview.py` write it; never hand-edit it. A clone with no data
+rebuilds every metadata file from it.
 
-`ACCEPTED` in `tests/test_conformance.py` ships empty. Never add an entry
-without a matching row in `docs/conformance.md` giving the rule, where it
-fires, why it is accepted, and the issue tracking its removal.
+### Data files
 
-### Published agent guides
+The COGs, `.aux.xml` sidecars, overviews and NASS documents are git-ignored.
+`tools/build_catalog.py --data work/cogs` hard-links them into each item
+directory so that `tools/publish.py` uploads them. A tree without them (CI)
+still publishes metadata: `publish.py` refuses only when a declared file is
+neither local nor in the bucket at its declared size.
 
-Every claim in a `catalog/**/AGENTS.md` is either quoted from a source or
-measured from the data. An invented join key or column name produces a
-confident wrong answer that nothing downstream catches.
+### Publishing
 
-### The links back to this repository
+CI publishes: `.github/workflows/sync.yml` (weekly; converts and publishes
+a new year) and `.github/workflows/publish.yml` (every push to main, while
+that commit is the tip), both with the org's OIDC role. To publish by hand
+from the VM:
 
-`catalog/catalog.json` ships a `vcs` link and an `issues` link. Both hrefs are
-setup placeholders, so `tests/test_setup.py` catches a half-edited repository.
-The Portolan spec recommends these two links for a git-backed catalog. See
-[git-backed catalogs](https://github.com/portolan-sdi/portolan-spec/blob/main/specs/best-practices/git-backed-catalogs.md),
-which merged in August 2026.
+```bash
+eval "$(~/.cargo/bin/source-coop creds --format env)"
+env -u AWS_PROFILE .venv/bin/python tools/publish.py --via-proxy --confirm
+```
 
-Keep both hrefs absolute. The repository sits outside the published catalog,
-so a relative href resolves against the public base URL. Each placeholder
-holds a `://`, because `tests/test_links.py` treats an href without one as a
-path and looks for it on disk.
+`publish.py` runs `tools/preflight.py` first, uploads only changed files
+(data, then metadata, then the root catalog) and never deletes. This
+repository does not use `portolan push`.
+
+### Sync
+
+`tools/sync.py --dry-run` prints which years are due. When the sync issue
+opens, read the failed run's log: a NASS 5xx (its server refuses bursts of
+downloads) is retried by the next run; a pixel mismatch or a class name
+change stops the build on purpose and needs a person.
+
+### Validation
+
+`python3 tests/run_all.py` after a build. `tests/test_doc_queries.py` runs
+the documented queries (published URLs, or `DOCS_BASE=catalog` for the
+local item index). Do not run `portolan check` with the data scope: it reads
+every COG (about 33 GB).
