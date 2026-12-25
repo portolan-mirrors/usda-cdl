@@ -2,7 +2,7 @@
 
 [Open in data browser](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/usda-cdl/cdl-30m/classified-30m/catalog.json) · [Source repository](https://github.com/portolan-mirrors/usda-cdl) · [Report a problem](https://github.com/portolan-mirrors/usda-cdl/issues) · [Hosting repository](https://source.coop/portolan-mirrors/usda-cdl)
 
-NASS classified these years at 30 m. Its FAQ: "The 2008 to 2023 CDLs have a spatial resolution of 30-meters." Each zip holds the GeoTIFF NASS produced, uncompressed or PackBits, with external `.ovr` pyramids.
+NASS classified these years at 30 m. Its FAQ: "The 2008 to 2023 CDLs have a spatial resolution of 30-meters." Each zip holds the GeoTIFF NASS produced, PackBits-compressed, with external `.ovr` pyramids.
 
 | Year | Item | NASS release date |
 |---|---|---|

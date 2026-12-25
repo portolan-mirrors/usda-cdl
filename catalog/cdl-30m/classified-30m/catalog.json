@@ -6,7 +6,7 @@
  ],
  "id": "classified-30m",
  "title": "2008 to 2023: classified at 30 m",
- "description": "NASS classified these years at 30 m. Its FAQ: \"The 2008 to 2023 CDLs have a spatial resolution of 30-meters.\" Each zip holds the GeoTIFF NASS produced, uncompressed or PackBits, with external `.ovr` pyramids. Items 2008 to 2023. Read the [agent guide](AGENTS.md).",
+ "description": "NASS classified these years at 30 m. Its FAQ: \"The 2008 to 2023 CDLs have a spatial resolution of 30-meters.\" Each zip holds the GeoTIFF NASS produced, PackBits-compressed, with external `.ovr` pyramids. Items 2008 to 2023. Read the [agent guide](AGENTS.md).",
  "updated": "2026-12-25T05:54:06Z",
  "links": [
   {

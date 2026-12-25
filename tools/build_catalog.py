@@ -77,7 +77,7 @@ ERAS = [
      "short": "classified at 30 m",
      "method": ("NASS classified these years at 30 m. Its FAQ: \"The 2008 to 2023 CDLs have a "
                 "spatial resolution of 30-meters.\" Each zip holds the GeoTIFF NASS produced, "
-                "uncompressed or PackBits, with external `.ovr` pyramids.")},
+                "PackBits-compressed, with external `.ovr` pyramids.")},
     {"id": "resampled-from-10m", "first": 2024, "last": None,
      "title": "2024 onward: resampled from the 10 m CDL",
      "short": "resampled from the 10 m CDL",
@@ -237,15 +237,6 @@ def colour_note(years: list[Year]) -> str:
     for y in sorted(years, key=lambda y: y.year):
         for c in y.classes:
             newest[c["value"]] = c["rgb"]
-    def spans(ys: list[int]) -> str:
-        runs: list[list[int]] = []
-        for y in sorted(ys):
-            if runs and y == runs[-1][-1] + 1:
-                runs[-1].append(y)
-            else:
-                runs.append([y])
-        return ", ".join(f"{r[0]}" if len(r) == 1 else f"{r[0]}-{r[-1]}" for r in runs)
-
     small = 0
     black: dict[int, list[int]] = {}
     outright: dict[int, list[int]] = {}
@@ -275,6 +266,40 @@ def colour_note(years: list[Year]) -> str:
         parts.append("another colour outright: " + "; ".join(
             f"code {v} in {spans(ys)}" for v, ys in sorted(outright.items())))
     return "; ".join(parts) + "."
+
+
+def spans(ys: list[int]) -> str:
+    """2008-2017, 2019 style ranges of consecutive years."""
+    runs: list[list[int]] = []
+    for y in sorted(ys):
+        if runs and y == runs[-1][-1] + 1:
+            runs[-1].append(y)
+        else:
+            runs.append([y])
+    return ", ".join(f"{r[0]}" if len(r) == 1 else f"{r[0]}-{r[-1]}" for r in runs)
+
+
+def grid_groups(years: list[Year]) -> str:
+    """Which years share a grid (shape and origin), from the states."""
+    groups: dict[tuple, list[int]] = {}
+    for y in years:
+        cog = y.state["cog"]
+        groups.setdefault((tuple(cog["shape"]), cog["transform"][2], cog["transform"][5]),
+                          []).append(y.year)
+    return "; ".join(f"{spans(ys)}: {shape[0]:,} x {shape[1]:,} pixels"
+                     for (shape, _, _), ys in sorted(groups.items(), key=lambda kv: min(kv[1])))
+
+
+def grid_note(years: list[Year]) -> str:
+    if ";" not in grid_groups(years):
+        return f"Every year has the same grid ({grid_groups(years).split(': ')[1]})."
+    return f"The grids are not all the same ({grid_groups(years)})."
+
+
+def claim_sql(sql: str) -> str:
+    """A claim check for the line above: a query whose rows would disprove it.
+    tests/test_doc_queries.py runs it. Only SQL goes inside the comment."""
+    return f"<!--\n{sql}\n-->"
 
 
 def name_changes(years: list[Year]) -> list[str]:
@@ -747,6 +772,15 @@ def collection_readme(years: list[Year], story: dict | None) -> str:
         "each a national 30 m cloud-optimized GeoTIFF converted from NASS's download. The "
         "agent guide is [AGENTS.md](AGENTS.md).",
         "",
+        claim_sql(f"""SELECT y FROM range({first.year}, {latest.year + 1}) t(y)
+WHERE y NOT IN (SELECT "cdl:year" FROM read_parquet('{PUBLIC}/{COLL}/items.parquet'))
+UNION ALL
+SELECT "cdl:year" FROM read_parquet('{PUBLIC}/{COLL}/items.parquet')
+GROUP BY 1 HAVING count(*) > 1 OR min("cdl:year") NOT BETWEEN {first.year} AND {latest.year}
+UNION ALL
+SELECT "cdl:year" FROM read_parquet('{PUBLIC}/{COLL}/items.parquet')
+WHERE ("cdl:year" >= {ERAS[1]['first']}) <> ("cdl:production" = '{ERAS[1]['id']}')"""),
+        "",
         "## What is in each item",
         "",
         "| Asset | What it is |",
@@ -764,10 +798,13 @@ def collection_readme(years: list[Year], story: dict | None) -> str:
         "",
         year_table(years),
         "",
-        "The grids differ between years: NASS clipped each year to its own extent. Every grid "
-        "has 30 m pixels on the same lattice (corners at odd multiples of 15 m in EPSG:5070), "
-        "so a pixel of one year lines up with the same pixel of every other; the offsets are "
-        "in each item's `proj:transform`.",
+        grid_note(years) + " Every grid has 30 m pixels on the same lattice (corners at odd "
+        "multiples of 15 m in EPSG:5070), so a pixel of one year lines up with the same pixel "
+        "of every other; each item's `proj:transform` has its grid.",
+        "",
+        claim_sql(f"""SELECT id FROM read_parquet('{PUBLIC}/{COLL}/items.parquet')
+WHERE "proj:transform"[1] <> 30 OR "proj:transform"[5] <> -30
+   OR abs("proj:transform"[3]) % 30 <> 15 OR abs("proj:transform"[6]) % 30 <> 15"""),
         "",
         "## Quickstart",
         "",
@@ -782,10 +819,9 @@ def collection_readme(years: list[Year], story: dict | None) -> str:
     ]
     if story:
         out += [f"It printed, on {story['date']}:", "", "```text", story["output"].rstrip(), "```",
-                "", "Pixel counting comes within a few percent here because Story County is "
-                "intensively cropped with large fields. NASS's FAQ: \"Pixel counting is usually "
-                "downward biased when compared to the official estimates.\" Treat a count as "
-                "a raw number, not an estimate.", ""]
+                "", "One county and one year say little about others. NASS's FAQ: \"Pixel "
+                "counting is usually downward biased when compared to the official "
+                "estimates.\" Treat a count as a raw number, not an estimate.", ""]
     out += [
         "## Classes",
         "",
@@ -828,7 +864,7 @@ def collection_readme(years: list[Year], story: dict | None) -> str:
         "Pasture/Grass (code 62), Grassland Herbaceous (code 171), and Pasture/Hay (code 181).\" "
         "Code 62 still has a name in the attribute tables; check `Years present` above.",
         "- Hawaii, Alaska and the territories are not in the national files. NASS publishes "
-        "a separate 10 m Hawaii CDL, not mirrored here.",
+        f"a separate Hawaii CDL ([release page]({RELEASE_PAGE})), not mirrored here.",
         "",
         "## Provenance",
         "",
@@ -891,9 +927,9 @@ def collection_agents(years: list[Year]) -> str:
         "- Values are NASS codes (uint8). 0 is Background, outside CONUS, and is the nodata "
         "value. The code list is `item_assets.data.classification:classes` in collection.json "
         "and in each item's data asset (only the codes that year's table names).",
-        "- Grids differ by year (shape and origin) but share one 30 m lattice. Compute windows "
-        "per year from that item's `proj:transform`; do not reuse a pixel window across years "
-        "without it.",
+        "- Grids can differ by year in shape and origin (" + grid_groups(years) + ") but "
+        "share one 30 m lattice. Compute windows per year from that item's `proj:transform`; "
+        "do not reuse a pixel window across years without it.",
         "- The `overview` and `overview-crops` assets are RGBA pictures in Web Mercator. Never "
         "count their pixels.",
         "- A national year is about 15 to 17 billion pixels: window to your area. The COG's "

@@ -19,7 +19,7 @@ The hrefs are absolute HTTPS URLs on data.source.coop, which serves byte ranges 
 
 - CRS: EPSG:5070 (NAD83 / Conus Albers), an equal-area projection, so every pixel is 900 m2 (0.2224 acres). Reproject your geometry to EPSG:5070 rather than the raster to lon/lat: warping a class map resamples it.
 - Values are NASS codes (uint8). 0 is Background, outside CONUS, and is the nodata value. The code list is `item_assets.data.classification:classes` in collection.json and in each item's data asset (only the codes that year's table names).
-- Grids differ by year (shape and origin) but share one 30 m lattice. Compute windows per year from that item's `proj:transform`; do not reuse a pixel window across years without it.
+- Grids can differ by year in shape and origin (2008-2024: 96,523 x 153,811 pixels; 2025: 105,432 x 160,171 pixels) but share one 30 m lattice. Compute windows per year from that item's `proj:transform`; do not reuse a pixel window across years without it.
 - The `overview` and `overview-crops` assets are RGBA pictures in Web Mercator. Never count their pixels.
 - A national year is about 15 to 17 billion pixels: window to your area. The COG's internal overviews are mode-resampled class codes, so a decimated read (`out_shape=`) keeps codes valid.
 

@@ -6,7 +6,9 @@ The docs under catalog/ are the only copy of the queries: this reads them
 from the Markdown. SQL runs in DuckDB (with httpfs), Python in a subprocess
 with this interpreter. A fence preceded by ``<!-- no-rows -->`` may print
 nothing. A fence followed by a ``text`` fence is an example whose printed
-output the docs quote: the run must print the same lines.
+output the docs quote: the run must print the same lines. An HTML comment
+holding a SELECT or WITH query is a claim check for the text above it: the
+query returns the rows that would disprove the claim, so it must return none.
 
     python tests/test_doc_queries.py                     # the published URLs
     DOCS_BASE=catalog python tests/test_doc_queries.py   # the item index of
@@ -80,7 +82,23 @@ for path in docs():
                 [ln.strip() for ln in lines]:
             failures.append(f"{where}: printed {lines}, the docs quote {quoted.splitlines()}")
 
-print(f"\n{ran} fence(s) run")
+CLAIM = re.compile(r"<!--\s*((?:SELECT|WITH)\b.*?)-->", re.S | re.I)
+claims = 0
+for path in docs():
+    text = path.read_text()
+    for m in CLAIM.finditer(text):
+        where = f"{path.relative_to(ROOT)} (claim, line {text[:m.start()].count(chr(10)) + 1})"
+        print(f"check {where}", flush=True)
+        claims += 1
+        try:
+            rows = run_sql(localize(m.group(1)))
+        except Exception as exc:  # noqa: BLE001 - report every failing claim
+            failures.append(f"{where}: {exc}")
+            continue
+        if rows:
+            failures.append(f"{where}: the claim is disproved by {rows[:5]}")
+
+print(f"\n{ran} fence(s) run, {claims} claim check(s)")
 if ran == 0:
     failures.append("no SQL or Python fence found under catalog/")
 if failures:

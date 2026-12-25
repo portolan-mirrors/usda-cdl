@@ -6,6 +6,17 @@ The [Cropland Data Layer](https://www.nass.usda.gov/Research_and_Science/Croplan
 
 This collection holds 18 items, one per year from 2008 to 2025, each a national 30 m cloud-optimized GeoTIFF converted from NASS's download. The agent guide is [AGENTS.md](AGENTS.md).
 
+<!--
+SELECT y FROM range(2008, 2026) t(y)
+WHERE y NOT IN (SELECT "cdl:year" FROM read_parquet('https://data.source.coop/portolan-mirrors/usda-cdl/cdl-30m/items.parquet'))
+UNION ALL
+SELECT "cdl:year" FROM read_parquet('https://data.source.coop/portolan-mirrors/usda-cdl/cdl-30m/items.parquet')
+GROUP BY 1 HAVING count(*) > 1 OR min("cdl:year") NOT BETWEEN 2008 AND 2025
+UNION ALL
+SELECT "cdl:year" FROM read_parquet('https://data.source.coop/portolan-mirrors/usda-cdl/cdl-30m/items.parquet')
+WHERE ("cdl:year" >= 2024) <> ("cdl:production" = 'resampled-from-10m')
+-->
+
 ## What is in each item
 
 | Asset | What it is |
@@ -18,7 +29,7 @@ This collection holds 18 items, one per year from 2008 to 2025, each a national 
 
 The items sit in two subcatalogs, by NASS's production method:
 
-- [2008 to 2023: classified at 30 m](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/usda-cdl/cdl-30m/classified-30m/catalog.json): NASS classified these years at 30 m. Its FAQ: "The 2008 to 2023 CDLs have a spatial resolution of 30-meters." Each zip holds the GeoTIFF NASS produced, uncompressed or PackBits, with external `.ovr` pyramids.
+- [2008 to 2023: classified at 30 m](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/usda-cdl/cdl-30m/classified-30m/catalog.json): NASS classified these years at 30 m. Its FAQ: "The 2008 to 2023 CDLs have a spatial resolution of 30-meters." Each zip holds the GeoTIFF NASS produced, PackBits-compressed, with external `.ovr` pyramids.
 - [2024 onward: resampled from the 10 m CDL](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/usda-cdl/cdl-30m/resampled-from-10m/catalog.json): From 2024 NASS classifies at 10 m with a random forest in Google Earth Engine. The 30 m files are, in the words of the ReadMe in each zip, "a nearest neighbor resampling of the official 10-meter CDL", offered "to maintain consistency with historical CDL data". The 10 m files are not in this mirror.
 
 | Year | Production | NASS release date | COG size | Grid (rows x columns) |
@@ -42,7 +53,13 @@ The items sit in two subcatalogs, by NASS's production method:
 | [2024](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/usda-cdl/cdl-30m/resampled-from-10m/cdl-2024/cdl-2024.json) | resampled from the 10 m CDL | 2025-02-27 | 1.54 GB | 96,523 x 153,811 |
 | [2025](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/usda-cdl/cdl-30m/resampled-from-10m/cdl-2025/cdl-2025.json) | resampled from the 10 m CDL | 2026-02-27 | 1.77 GB | 105,432 x 160,171 |
 
-The grids differ between years: NASS clipped each year to its own extent. Every grid has 30 m pixels on the same lattice (corners at odd multiples of 15 m in EPSG:5070), so a pixel of one year lines up with the same pixel of every other; the offsets are in each item's `proj:transform`.
+The grids are not all the same (2008-2024: 96,523 x 153,811 pixels; 2025: 105,432 x 160,171 pixels). Every grid has 30 m pixels on the same lattice (corners at odd multiples of 15 m in EPSG:5070), so a pixel of one year lines up with the same pixel of every other; each item's `proj:transform` has its grid.
+
+<!--
+SELECT id FROM read_parquet('https://data.source.coop/portolan-mirrors/usda-cdl/cdl-30m/items.parquet')
+WHERE "proj:transform"[1] <> 30 OR "proj:transform"[5] <> -30
+   OR abs("proj:transform"[3]) % 30 <> 15 OR abs("proj:transform"[6]) % 30 <> 15
+-->
 
 ## Quickstart
 
@@ -85,7 +102,7 @@ corn pixels: 673,188  acres: 149,714
 NASS planted (all purposes) 152,500 acres: -1.8%
 ```
 
-Pixel counting comes within a few percent here because Story County is intensively cropped with large fields. NASS's FAQ: "Pixel counting is usually downward biased when compared to the official estimates." Treat a count as a raw number, not an estimate.
+One county and one year say little about others. NASS's FAQ: "Pixel counting is usually downward biased when compared to the official estimates." Treat a count as a raw number, not an estimate.
 
 ## Classes
 
@@ -237,7 +254,7 @@ The class dictionary below is NASS's: codes and names from the attribute table i
 - Double crops are their own classes (for example 26, "Dbl Crop WinWht/Soybeans"). NASS's FAQ: "The CDL Program is currently not equipped to monitor triple or quad cropping practices." A winter wheat field "planted in the Fall of 2009 will be identified in the 2010 CDL, as we consider the time of harvest as the current year of production."
 - From 2024 the 30 m files are resampled from NASS's 10 m map (see above), so 2023 to 2024 differences mix real change with a change of method.
 - NASS recoded the 1997 to 2013 archive in January 2014: "A new category named Grass/Pasture (code 176) collapses the following historical CDL categories: Pasture/Grass (code 62), Grassland Herbaceous (code 171), and Pasture/Hay (code 181)." Code 62 still has a name in the attribute tables; check `Years present` above.
-- Hawaii, Alaska and the territories are not in the national files. NASS publishes a separate 10 m Hawaii CDL, not mirrored here.
+- Hawaii, Alaska and the territories are not in the national files. NASS publishes a separate Hawaii CDL ([release page](https://www.nass.usda.gov/Research_and_Science/Cropland/Release/index.php)), not mirrored here.
 
 ## Provenance
 
