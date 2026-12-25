@@ -1,0 +1,140 @@
+"""Unit tests of the conversion checks, on tiny synthetic rasters. No network.
+
+    python tests/test_convert.py
+"""
+from __future__ import annotations
+
+import sys
+import tempfile
+import zipfile
+from pathlib import Path
+
+import numpy as np
+import rasterio
+from rasterio.transform import from_origin
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import convert  # noqa: E402
+import make_overview  # noqa: E402
+
+FAILURES: list[str] = []
+
+
+def check(ok: bool, what: str) -> None:
+    if not ok:
+        FAILURES.append(what)
+
+
+def write(path: Path, data: np.ndarray, crs="EPSG:5070", res=30.0) -> Path:
+    with rasterio.open(path, "w", driver="GTiff", width=data.shape[1], height=data.shape[0],
+                       count=1, dtype=data.dtype, crs=crs,
+                       transform=from_origin(-2356095, 3172605, res, res)) as dst:
+        dst.write(data, 1)
+    return path
+
+
+def raises(fn, *args) -> bool:
+    try:
+        fn(*args)
+    except SystemExit:
+        return True
+    return False
+
+
+def test_compare(tmp: Path) -> None:
+    data = (np.arange(600 * 300) % 7).astype(np.uint8).reshape(600, 300)
+    a = write(tmp / "a.tif", data)
+    b = write(tmp / "b.tif", data.copy())
+    counts = convert.compare(a, b, 2)
+    check(counts.tolist() == np.bincount(data.ravel(), minlength=256).tolist(),
+          "compare returns the per-value counts of identical rasters")
+    changed = data.copy()
+    changed[599, 299] ^= 1
+    c = write(tmp / "c.tif", changed)
+    check(raises(convert.compare, a, c, 2), "compare stops on one differing pixel")
+
+
+def test_check_grid(tmp: Path) -> None:
+    data = np.zeros((4, 4), np.uint8)
+    with rasterio.open(write(tmp / "ok.tif", data)) as src:
+        check(not raises(convert.check_grid, src), "check_grid accepts EPSG:5070 at 30 m")
+    with rasterio.open(write(tmp / "wgs.tif", data, crs="EPSG:4326", res=0.001)) as src:
+        check(raises(convert.check_grid, src), "check_grid rejects EPSG:4326")
+    with rasterio.open(write(tmp / "utm.tif", data, crs="EPSG:26915")) as src:
+        check(raises(convert.check_grid, src), "check_grid rejects NAD83 UTM")
+    with rasterio.open(write(tmp / "r10.tif", data, res=10.0)) as src:
+        check(raises(convert.check_grid, src), "check_grid rejects a 10 m grid")
+    with rasterio.open(write(tmp / "u16.tif", data.astype(np.uint16))) as src:
+        check(raises(convert.check_grid, src), "check_grid rejects uint16")
+
+
+def info(fields: list[str], rows: list[list]) -> dict:
+    entries = [[0, 0, 0, 0]] * 256
+    entries = [list(e) for e in entries]
+    entries[1] = [255, 211, 0, 255]
+    entries[5] = [38, 112, 0, 255]
+    return {"bands": [{"colorTable": {"entries": entries}}],
+            "rat": {"fieldDefn": [{"name": f} for f in fields],
+                    "row": [{"index": i, "f": r} for i, r in enumerate(rows)]}}
+
+
+def test_classes_from() -> None:
+    want = [{"value": 1, "name": "Corn", "rgb": "FFD300"},
+            {"value": 5, "name": "Soybeans", "rgb": "267000"}]
+    rows = [[0, ""], [9, "Corn"], [0, ""], [0, ""], [0, ""], [4, "Soybeans"]]
+    check(convert.classes_from(info(["Histogram", "Class_Names"], rows)) == want,
+          "classes_from reads Class_Names after Histogram")
+    swapped = [[r[1], 255, r[0]] for r in rows]
+    check(convert.classes_from(info(["Class_Names", "Opacity", "Histogram"], swapped)) == want,
+          "classes_from reads Class_Names first")
+    check(raises(convert.classes_from, info(["Histogram", "Value"], rows)),
+          "classes_from refuses a table without Class_Names")
+
+
+def test_extract_crc(tmp: Path) -> None:
+    zpath = tmp / "2030_30m_cdls.zip"
+    for body in (b"first release", b"fixed release"):  # same length, other bytes
+        with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("2030_30m_cdls.tif", b"tif")
+            z.writestr("2030_30m_cdls.aux", body)
+        convert.extract(2030, zpath, tmp / "src")
+    check((tmp / "src" / "2030_30m_cdls.aux").read_bytes() == b"fixed release",
+          "extract replaces a member of the same size from an earlier zip")
+
+
+def test_overview_helpers() -> None:
+    lut = make_overview.lut_for({0: (1, 2, 3, 255), 1: (255, 211, 0, 255),
+                                 195: (9, 9, 9, 255), 111: (7, 7, 7, 255)},
+                                make_overview.CROP_RANGES)
+    check(lut[0].tolist() == [0, 0, 0, 0], "lut_for leaves Background transparent")
+    check(lut[1].tolist() == [255, 211, 0, 255], "lut_for keeps a crop")
+    check(lut[195][3] == 0 and lut[111][3] == 0, "the crops lut drops wetlands and water")
+    grid = np.zeros((10, 10), np.uint8)
+    grid[3:5, 6:8] = 1
+    t = rasterio.Affine(1000, 0, 0, 0, -1000, 0)
+    west, south, east, north = make_overview.footprint(grid, t)
+    check(west > 0 and east > west and north < 0 and south < north,
+          "footprint pads the data box by one pixel, in lon/lat")
+    check(abs((east - west) - 4 * 1000 * 180 / 20037508.34) < 1e-3,
+          "footprint spans the data plus one pixel each side")
+
+
+def main() -> int:
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td)
+        test_compare(tmp)
+        test_check_grid(tmp)
+        test_extract_crc(tmp)
+    test_classes_from()
+    test_overview_helpers()
+    for f in FAILURES:
+        print(f"FAIL: {f}")
+    if FAILURES:
+        return 1
+    print("OK: conversion checks hold")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

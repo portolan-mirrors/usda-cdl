@@ -7,7 +7,8 @@ needs. The class grid is then written twice as an 8-bit RGBA DEFLATE COG:
 
 * ``overview.tif``: every class in NASS's colours, alpha 0 for Background;
 * ``overview-crops.tif``: only the codes NASS's data dictionary files under
-  "CROPS" (1-60, 66-80 and 195-255), in NASS's colours; everything else
+  "CROPS" (1-60, 66-80 and 196-255; 195, Herbaceous
+  Wetlands, is an NLCD class despite the dictionary's overlapping range), in NASS's colours; everything else
   transparent, so a basemap shows through.
 
 Both are pictures for maps, not data: their pixels are colours. Each gets its
@@ -41,10 +42,6 @@ RES = 156543.03392804097 / 2 ** 8      # Web Mercator zoom 8, metres a pixel
 # "CROPS 195-255" (195 itself is Herbaceous Wetlands, an NLCD class).
 CROP_RANGES = ((1, 60), (66, 80), (196, 255))
 VARIANTS = {"overview": None, "overview-crops": CROP_RANGES}
-
-
-def is_crop(value: int) -> bool:
-    return any(lo <= value <= hi for lo, hi in CROP_RANGES)
 
 
 def lut_for(colormap: dict, ranges) -> np.ndarray:

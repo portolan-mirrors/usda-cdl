@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import json
 import os
 import shutil
@@ -33,6 +34,7 @@ import subprocess
 import sys
 import time
 import zipfile
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
@@ -69,21 +71,42 @@ def digests(path: Path) -> dict:
     return {"size": path.stat().st_size, "sha256": sha.hexdigest(), "md5": md5.hexdigest()}
 
 
-def download(year: int, url: str, size: int, dest: Path) -> Path:
+def download(year: int, url: str, size: int, dest: Path, attempts: int = 4) -> Path:
+    """NASS's zip, at the announced size. The whole transfer is retried: NASS's
+    server drops connections and answers 500 under load."""
     dest.parent.mkdir(parents=True, exist_ok=True)
     if dest.exists() and dest.stat().st_size == size:
         print(f"{year}: zip already here ({size:,} bytes)", flush=True)
         return dest
     part = dest.with_suffix(".part")
-    t0 = time.time()
-    with upstream.request(url) as resp, part.open("wb") as out:
-        shutil.copyfileobj(resp, out, 1 << 22)
-    got = part.stat().st_size
-    if got != size:
-        raise SystemExit(f"{year}: downloaded {got:,} bytes, NASS announced {size:,}")
-    part.rename(dest)
-    print(f"{year}: downloaded {size:,} bytes in {time.time() - t0:.0f} s", flush=True)
-    return dest
+    for attempt in range(1, attempts + 1):
+        t0 = time.time()
+        try:
+            with upstream.request(url) as resp, part.open("wb") as out:
+                shutil.copyfileobj(resp, out, 1 << 22)
+            got = part.stat().st_size
+            if got != size:
+                raise OSError(f"downloaded {got:,} bytes, NASS announced {size:,}")
+        except (OSError, http.client.HTTPException) as exc:  # resets, timeouts, short reads
+            part.unlink(missing_ok=True)
+            if attempt == attempts:
+                raise SystemExit(f"{year}: download failed {attempts} times: {exc}") from None
+            wait = 60 * attempt
+            print(f"{year}: attempt {attempt} failed ({exc}); retrying in {wait} s", flush=True)
+            time.sleep(wait)
+            continue
+        part.rename(dest)
+        print(f"{year}: downloaded {size:,} bytes in {time.time() - t0:.0f} s", flush=True)
+        return dest
+    raise AssertionError("unreachable")
+
+
+def crc32(path: Path) -> int:
+    crc = 0
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 22), b""):
+            crc = zlib.crc32(chunk, crc)
+    return crc
 
 
 def extract(year: int, zpath: Path, dest: Path) -> tuple[Path, list[Path]]:
@@ -103,7 +126,11 @@ def extract(year: int, zpath: Path, dest: Path) -> tuple[Path, list[Path]]:
             if not (keep_raster or keep_doc) or name.endswith("/"):
                 continue
             target = dest / base
-            if not (target.exists() and target.stat().st_size == z.getinfo(name).file_size):
+            info = z.getinfo(name)
+            # Reuse an earlier extraction only if it is this zip's member,
+            # byte for byte as far as the zip's CRC-32 can tell.
+            if not (target.exists() and target.stat().st_size == info.file_size
+                    and crc32(target) == info.CRC):
                 with z.open(name) as src, target.open("wb") as out:
                     shutil.copyfileobj(src, out, 1 << 22)
             if keep_doc:
@@ -185,7 +212,10 @@ def compare(src_path: Path, cog_path: Path, threads: int) -> np.ndarray:
     """Pixel counts per class value, after checking every pixel is equal."""
     with rasterio.open(src_path) as src:
         height, width = src.height, src.width
-    rows = 1024
+    # 256 rows: each worker holds two strips and bincount's int64 copy of
+    # one, about 0.4 GB on the widest grid, so memory stays bounded at any
+    # thread count.
+    rows = 256
     bands = [(r, min(rows, height - r)) for r in range(0, height, rows)]
 
     def one(band):
