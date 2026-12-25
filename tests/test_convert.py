@@ -163,6 +163,17 @@ def test_extract_crc(tmp: Path) -> None:
           "extract replaces a member of the same size from an earlier zip")
 
 
+def test_has_histogram() -> None:
+    def rat(*names):
+        return {"fieldDefn": [{"name": n} for n in names]}
+    check(not convert.has_histogram(rat("Class_Names", "Opacity")),
+          "a table without Histogram is refused")
+    check(convert.has_histogram(rat("Histogram", "Class_Names")), "Histogram first is accepted")
+    check(convert.has_histogram(rat("Class_Names", "Opacity", "Histogram")),
+          "Histogram last is accepted")
+    check(not convert.has_histogram(None), "no table is refused")
+
+
 def test_overview_helpers() -> None:
     lut = make_overview.lut_for({0: (1, 2, 3, 255), 1: (255, 211, 0, 255),
                                  195: (9, 9, 9, 255), 111: (7, 7, 7, 255)},
@@ -190,6 +201,7 @@ def main() -> int:
         test_extract_crc(tmp)
     test_classes_from()
     test_overview_helpers()
+    test_has_histogram()
     for f in FAILURES:
         print(f"FAIL: {f}")
     if FAILURES:

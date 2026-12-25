@@ -267,6 +267,11 @@ def write_sidecar(cog: Path, rat: dict) -> None:
     sidecar.write_text(ET.tostring(root, encoding="unicode") + "\n")
 
 
+def has_histogram(rat: dict | None) -> bool:
+    """Whether an attribute table still has NASS's Histogram column."""
+    return bool(rat) and any(f["name"].lower() == "histogram" for f in rat.get("fieldDefn", []))
+
+
 def check_sidecar(cog: Path, rat: dict | None = None) -> None:
     """GDAL must read NASS's attribute table, with all its columns, from the
     COG's sidecar."""
@@ -447,10 +452,10 @@ def main() -> int:
             # The extracted GeoTIFF when it is still here; otherwise the table
             # already beside the COG (a scratch disk that was wiped), which
             # must still have more than the name columns.
-            rat = gdalinfo(tif if tif.exists() else cog)["rat"]
-            if not tif.exists() and len(rat["fieldDefn"]) < 2:
+            rat = gdalinfo(tif if tif.exists() else cog).get("rat")
+            if not tif.exists() and not has_histogram(rat):
                 raise SystemExit(f"{year}: no extracted GeoTIFF in {tif.parent}, and the "
-                                 "existing sidecar holds only the name column")
+                                 "existing sidecar lacks NASS's Histogram column")
             write_sidecar(cog, rat)
             check_sidecar(cog, rat)
             aux = Path(str(cog) + ".aux.xml")
