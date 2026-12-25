@@ -10,7 +10,9 @@ Steps, for one year:
 3. Check the CRS is NAD83 / Conus Albers (EPSG:5070) and the grid is 30 m.
 4. Write the COG with ``gdal_translate -of COG``: DEFLATE, 512 px blocks,
    mode-resampled internal overviews, nodata 0 (NASS's "Background"), the CRS
-   tagged as EPSG:5070, the colour table kept. GDAL writes the attribute
+   tagged as EPSG:5070, the colour table kept, and band statistics (min,
+   max, mean, stddev, valid percent) embedded, which Portolan requires; for
+   class codes only the valid percent means much. GDAL writes the attribute
    table to a ``.tif.aux.xml`` sidecar, published next to the COG.
 5. Compare every pixel of the COG with the source, block by block, and count
    the pixels of each class on the way. Any difference stops the run.
@@ -55,7 +57,7 @@ NODATA = 0
 DOC_SUFFIXES = (".htm", ".html", ".xml", ".txt")
 COG_OPTIONS = ["COMPRESS=DEFLATE", "LEVEL=6", "BLOCKSIZE=512", "BIGTIFF=IF_SAFER",
                "OVERVIEWS=IGNORE_EXISTING", "OVERVIEW_RESAMPLING=MODE",
-               "STATISTICS=NO"]
+               "STATISTICS=YES"]
 
 
 def now() -> str:
@@ -208,6 +210,19 @@ def translate(src: Path, out: Path, threads: int) -> None:
     print(f"  COG written in {time.time() - t0:.0f} s", flush=True)
 
 
+STAT_TAGS = ("STATISTICS_MINIMUM", "STATISTICS_MAXIMUM", "STATISTICS_MEAN",
+             "STATISTICS_STDDEV", "STATISTICS_VALID_PERCENT")
+
+
+def check_statistics(cog: Path) -> None:
+    """The band statistics must be in the COG itself, not only in the sidecar."""
+    with rasterio.Env(GDAL_PAM_ENABLED="NO"), rasterio.open(cog) as dst:
+        tags = dst.tags(1)
+    missing = [t for t in STAT_TAGS if t not in tags]
+    if missing:
+        raise SystemExit(f"{cog.name} lacks embedded {', '.join(missing)}")
+
+
 def compare(src_path: Path, cog_path: Path, threads: int) -> np.ndarray:
     """Pixel counts per class value, after checking every pixel is equal."""
     with rasterio.open(src_path) as src:
@@ -253,6 +268,7 @@ def convert(year: int, work: Path, out_dir: Path, threads: int, keep: bool) -> d
         check_grid(src)
     cog = out_dir / str(year) / f"{year}_30m_cdls.tif"
     translate(tif, cog, threads)
+    check_statistics(cog)
     counts = compare(tif, cog, threads)
     named = {c["value"] for c in classes}
     unnamed = [v for v in np.flatnonzero(counts) if v not in named]

@@ -55,6 +55,15 @@ def test_compare(tmp: Path) -> None:
     check(raises(convert.compare, a, c, 2), "compare stops on one differing pixel")
 
 
+def test_check_statistics(tmp: Path) -> None:
+    data = np.ones((64, 64), np.uint8)
+    bare = write(tmp / "bare.tif", data)
+    check(raises(convert.check_statistics, bare), "check_statistics rejects a file without them")
+    with rasterio.open(bare, "r+") as dst:
+        dst.update_tags(1, **{t: "1" for t in convert.STAT_TAGS})
+    check(not raises(convert.check_statistics, bare), "check_statistics accepts embedded tags")
+
+
 def test_check_grid(tmp: Path) -> None:
     data = np.zeros((4, 4), np.uint8)
     with rasterio.open(write(tmp / "ok.tif", data)) as src:
@@ -125,6 +134,7 @@ def main() -> int:
         tmp = Path(td)
         test_compare(tmp)
         test_check_grid(tmp)
+        test_check_statistics(tmp)
         test_extract_crc(tmp)
     test_classes_from()
     test_overview_helpers()
