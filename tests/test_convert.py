@@ -87,6 +87,13 @@ def test_translate_statistics(tmp: Path) -> None:
     check(abs(float(tags.get("STATISTICS_VALID_PERCENT", -1)) - 25) < 0.01,
           f"valid percent counts nodata 0 out, got {tags.get('STATISTICS_VALID_PERCENT')}")
     check(tags.get("STATISTICS_MINIMUM") == "5", "statistics recomputed, not copied")
+    # A stale sidecar with a table must not survive a conversion whose
+    # source has none.
+    side = Path(str(out) + ".aux.xml")
+    side.write_text("<PAMDataset><GDALRasterAttributeTable/></PAMDataset>")
+    plain = write(tmp / "plain.tif", data)
+    convert.translate(plain, out, 1)
+    check(raises(convert.check_sidecar, out), "a stale sidecar is removed, so the check fails")
 
 
 def test_check_grid(tmp: Path) -> None:

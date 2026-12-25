@@ -194,7 +194,8 @@ def check_grid(src) -> None:
 def translate(src: Path, out: Path, threads: int) -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_name(out.name + ".tmp.tif")
-    for stale in (tmp, Path(str(tmp) + ".aux.xml")):
+    # The output's old sidecar goes too, so only this run's can follow it.
+    for stale in (tmp, Path(str(tmp) + ".aux.xml"), Path(str(out) + ".aux.xml")):
         stale.unlink(missing_ok=True)
     # -stats recomputes the statistics with nodata 0. Without it the COG
     # driver copies NASS's partial set from the .aux (no valid percent, and
@@ -224,6 +225,13 @@ def check_statistics(cog: Path) -> None:
     missing = [t for t in STAT_TAGS if t not in tags]
     if missing:
         raise SystemExit(f"{cog.name} lacks embedded {', '.join(missing)}")
+
+
+def check_sidecar(cog: Path) -> None:
+    """GDAL must have written NASS's attribute table beside the COG."""
+    sidecar = Path(str(cog) + ".aux.xml")
+    if not (sidecar.exists() and "GDALRasterAttributeTable" in sidecar.read_text()):
+        raise SystemExit(f"{cog.name}: GDAL wrote no attribute-table sidecar")
 
 
 def compare(src_path: Path, cog_path: Path, threads: int) -> np.ndarray:
@@ -266,22 +274,17 @@ def convert(year: int, work: Path, out_dir: Path, threads: int, keep: bool) -> d
     if not keep:
         zpath.unlink()
     info = gdalinfo(tif)
-    aux_src = tif.with_suffix(".aux")
-    if "rat" not in info and aux_src.exists():
-        # Some GDAL builds do not attach the ERDAS .aux's table to the
-        # GeoTIFF; read it from the .aux itself (HFA driver).
-        info = {**info, "rat": gdalinfo(aux_src).get("rat")}
+    if "rat" not in info:
+        raise SystemExit(f"{tif.name}: GDAL ({gdal_version()}) attaches no attribute table "
+                         "from NASS's .aux; the COGs are made with GDAL 3.8 (Ubuntu 24.04), "
+                         "which does")
     classes = classes_from(info)
     with rasterio.open(tif) as src:
         check_grid(src)
     cog = out_dir / str(year) / f"{year}_30m_cdls.tif"
     translate(tif, cog, threads)
     check_statistics(cog)
-    sidecar = Path(str(cog) + ".aux.xml")
-    if not (sidecar.exists() and "GDALRasterAttributeTable" in sidecar.read_text()):
-        raise SystemExit(f"{cog.name}: GDAL wrote no attribute-table sidecar; this GDAL "
-                         f"({gdal_version()}) does not carry NASS's table into the COG. "
-                         "The COGs were made with GDAL 3.8 (Ubuntu 24.04).")
+    check_sidecar(cog)
     counts = compare(tif, cog, threads)
     named = {c["value"] for c in classes}
     unnamed = [v for v in np.flatnonzero(counts) if v not in named]
