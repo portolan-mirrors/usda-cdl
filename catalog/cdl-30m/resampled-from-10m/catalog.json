@@ -1,0 +1,73 @@
+{
+ "type": "Catalog",
+ "stac_version": "1.1.0",
+ "stac_extensions": [
+  "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json"
+ ],
+ "id": "resampled-from-10m",
+ "title": "2024 onward: resampled from the 10 m CDL",
+ "description": "From 2024 NASS classifies at 10 m with a random forest in Google Earth Engine. The 30 m files are, in the words of the ReadMe in each zip, \"a nearest neighbor resampling of the official 10-meter CDL\", offered \"to maintain consistency with historical CDL data\". The 10 m files are not in this mirror. Items 2024 to 2025. Read the [agent guide](AGENTS.md).",
+ "updated": "2026-12-25T05:45:19Z",
+ "links": [
+  {
+   "rel": "root",
+   "href": "../../catalog.json",
+   "type": "application/json",
+   "title": "USDA NASS Cropland Data Layer"
+  },
+  {
+   "rel": "parent",
+   "href": "../collection.json",
+   "type": "application/json",
+   "title": "Cropland Data Layer, 30 m, annual"
+  },
+  {
+   "rel": "describedby",
+   "href": "./README.md",
+   "type": "text/markdown",
+   "title": "Subcatalog README"
+  },
+  {
+   "rel": "agents",
+   "href": "./AGENTS.md",
+   "type": "text/markdown",
+   "title": "Subcatalog agent guide"
+  },
+  {
+   "rel": "item",
+   "href": "./cdl-2024/cdl-2024.json",
+   "type": "application/geo+json",
+   "title": "Cropland Data Layer 2024, 30 m"
+  },
+  {
+   "rel": "item",
+   "href": "./cdl-2025/cdl-2025.json",
+   "type": "application/geo+json",
+   "title": "Cropland Data Layer 2025, 30 m"
+  },
+  {
+   "rel": "alternate",
+   "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/usda-cdl/cdl-30m/resampled-from-10m/catalog.json",
+   "type": "text/html",
+   "title": "Open in the data browser"
+  },
+  {
+   "rel": "vcs",
+   "href": "https://github.com/portolan-mirrors/usda-cdl",
+   "type": "text/html",
+   "title": "Source repository"
+  },
+  {
+   "rel": "issues",
+   "href": "https://github.com/portolan-mirrors/usda-cdl/issues",
+   "type": "text/html",
+   "title": "Report a problem"
+  },
+  {
+   "rel": "about",
+   "href": "https://source.coop/portolan-mirrors/usda-cdl",
+   "type": "text/html",
+   "title": "Hosting repository on Source Cooperative"
+  }
+ ]
+}

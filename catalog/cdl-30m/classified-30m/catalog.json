@@ -1,0 +1,157 @@
+{
+ "type": "Catalog",
+ "stac_version": "1.1.0",
+ "stac_extensions": [
+  "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json"
+ ],
+ "id": "classified-30m",
+ "title": "2008 to 2023: classified at 30 m",
+ "description": "NASS classified these years at 30 m. Its FAQ: \"The 2008 to 2023 CDLs have a spatial resolution of 30-meters.\" Each zip holds the GeoTIFF NASS produced, uncompressed or PackBits, with external `.ovr` pyramids. Items 2008 to 2023. Read the [agent guide](AGENTS.md).",
+ "updated": "2026-12-25T05:54:06Z",
+ "links": [
+  {
+   "rel": "root",
+   "href": "../../catalog.json",
+   "type": "application/json",
+   "title": "USDA NASS Cropland Data Layer"
+  },
+  {
+   "rel": "parent",
+   "href": "../collection.json",
+   "type": "application/json",
+   "title": "Cropland Data Layer, 30 m, annual"
+  },
+  {
+   "rel": "describedby",
+   "href": "./README.md",
+   "type": "text/markdown",
+   "title": "Subcatalog README"
+  },
+  {
+   "rel": "agents",
+   "href": "./AGENTS.md",
+   "type": "text/markdown",
+   "title": "Subcatalog agent guide"
+  },
+  {
+   "rel": "item",
+   "href": "./cdl-2008/cdl-2008.json",
+   "type": "application/geo+json",
+   "title": "Cropland Data Layer 2008, 30 m"
+  },
+  {
+   "rel": "item",
+   "href": "./cdl-2009/cdl-2009.json",
+   "type": "application/geo+json",
+   "title": "Cropland Data Layer 2009, 30 m"
+  },
+  {
+   "rel": "item",
+   "href": "./cdl-2010/cdl-2010.json",
+   "type": "application/geo+json",
+   "title": "Cropland Data Layer 2010, 30 m"
+  },
+  {
+   "rel": "item",
+   "href": "./cdl-2011/cdl-2011.json",
+   "type": "application/geo+json",
+   "title": "Cropland Data Layer 2011, 30 m"
+  },
+  {
+   "rel": "item",
+   "href": "./cdl-2012/cdl-2012.json",
+   "type": "application/geo+json",
+   "title": "Cropland Data Layer 2012, 30 m"
+  },
+  {
+   "rel": "item",
+   "href": "./cdl-2013/cdl-2013.json",
+   "type": "application/geo+json",
+   "title": "Cropland Data Layer 2013, 30 m"
+  },
+  {
+   "rel": "item",
+   "href": "./cdl-2014/cdl-2014.json",
+   "type": "application/geo+json",
+   "title": "Cropland Data Layer 2014, 30 m"
+  },
+  {
+   "rel": "item",
+   "href": "./cdl-2015/cdl-2015.json",
+   "type": "application/geo+json",
+   "title": "Cropland Data Layer 2015, 30 m"
+  },
+  {
+   "rel": "item",
+   "href": "./cdl-2016/cdl-2016.json",
+   "type": "application/geo+json",
+   "title": "Cropland Data Layer 2016, 30 m"
+  },
+  {
+   "rel": "item",
+   "href": "./cdl-2017/cdl-2017.json",
+   "type": "application/geo+json",
+   "title": "Cropland Data Layer 2017, 30 m"
+  },
+  {
+   "rel": "item",
+   "href": "./cdl-2018/cdl-2018.json",
+   "type": "application/geo+json",
+   "title": "Cropland Data Layer 2018, 30 m"
+  },
+  {
+   "rel": "item",
+   "href": "./cdl-2019/cdl-2019.json",
+   "type": "application/geo+json",
+   "title": "Cropland Data Layer 2019, 30 m"
+  },
+  {
+   "rel": "item",
+   "href": "./cdl-2020/cdl-2020.json",
+   "type": "application/geo+json",
+   "title": "Cropland Data Layer 2020, 30 m"
+  },
+  {
+   "rel": "item",
+   "href": "./cdl-2021/cdl-2021.json",
+   "type": "application/geo+json",
+   "title": "Cropland Data Layer 2021, 30 m"
+  },
+  {
+   "rel": "item",
+   "href": "./cdl-2022/cdl-2022.json",
+   "type": "application/geo+json",
+   "title": "Cropland Data Layer 2022, 30 m"
+  },
+  {
+   "rel": "item",
+   "href": "./cdl-2023/cdl-2023.json",
+   "type": "application/geo+json",
+   "title": "Cropland Data Layer 2023, 30 m"
+  },
+  {
+   "rel": "alternate",
+   "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/usda-cdl/cdl-30m/classified-30m/catalog.json",
+   "type": "text/html",
+   "title": "Open in the data browser"
+  },
+  {
+   "rel": "vcs",
+   "href": "https://github.com/portolan-mirrors/usda-cdl",
+   "type": "text/html",
+   "title": "Source repository"
+  },
+  {
+   "rel": "issues",
+   "href": "https://github.com/portolan-mirrors/usda-cdl/issues",
+   "type": "text/html",
+   "title": "Report a problem"
+  },
+  {
+   "rel": "about",
+   "href": "https://source.coop/portolan-mirrors/usda-cdl",
+   "type": "text/html",
+   "title": "Hosting repository on Source Cooperative"
+  }
+ ]
+}

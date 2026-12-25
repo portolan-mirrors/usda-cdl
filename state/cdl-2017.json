@@ -1,0 +1,936 @@
+{
+ "year": 2017,
+ "source": {
+  "url": "https://www.nass.usda.gov/sites/default/files/Research_and_Science/Cropland/Release/datasets/2017_30m_cdls.zip",
+  "size": 1790196900,
+  "last_modified": "2026-10-05T16:59:17Z",
+  "sha256": "ad1a029ded004f53520d4a6b7d2994267d8bbd5e9dc000f730e8152a37125ce5",
+  "released": "2018-01-26",
+  "member": "2017_30m_cdls.tif",
+  "member_size": 2935561016,
+  "checked": "2026-12-25T05:51:44Z"
+ },
+ "cog": {
+  "name": "2017_30m_cdls.tif",
+  "size": 1689929246,
+  "sha256": "560af76dd0dbd2894c0e5389cfe711301326a2ba27c718f61c17e749ecaf0282",
+  "md5": "f373df4cc68673608282c4b693610d97",
+  "shape": [
+   96523,
+   153811
+  ],
+  "transform": [
+   30.0,
+   0.0,
+   -2356095.0,
+   0.0,
+   -30.0,
+   3172605.0
+  ],
+  "bbox_5070": [
+   -2356095.0,
+   276915.0,
+   2258235.0,
+   3172605.0
+  ],
+  "bbox": [
+   -127.887212,
+   22.94027,
+   -65.345507,
+   51.605118
+  ],
+  "overview_factors": [
+   2,
+   4,
+   8,
+   16,
+   32,
+   64,
+   128,
+   256,
+   513
+  ],
+  "options": [
+   "COMPRESS=DEFLATE",
+   "LEVEL=6",
+   "BLOCKSIZE=512",
+   "BIGTIFF=IF_SAFER",
+   "OVERVIEWS=IGNORE_EXISTING",
+   "OVERVIEW_RESAMPLING=MODE",
+   "STATISTICS=NO"
+  ],
+  "gdal": "GDAL 3.8.4, released 2024/02/08"
+ },
+ "aux": {
+  "name": "2017_30m_cdls.tif.aux.xml",
+  "size": 20472,
+  "sha256": "2a631632ef9c4ef0f0919c7ba9f35e35d252f1edba4b7e8862cac6adb1c70fed",
+  "md5": "25ca7118787f716a35f96fb92e72412a"
+ },
+ "docs": [
+  {
+   "name": "Metadata_Cropland-Data-Layer.htm",
+   "size": 38310,
+   "sha256": "7d81dd9371a3ba894460b49c8154ba7f1938adece0def6188f47dbd00264eda5",
+   "md5": "7d080b93b236377a7415eee3eeb689b9"
+  }
+ ],
+ "classes": [
+  {
+   "value": 0,
+   "name": "Background",
+   "rgb": "000000",
+   "pixels": 6191540850
+  },
+  {
+   "value": 1,
+   "name": "Corn",
+   "rgb": "FFD300",
+   "pixels": 409816883
+  },
+  {
+   "value": 2,
+   "name": "Cotton",
+   "rgb": "FF2626",
+   "pixels": 57211101
+  },
+  {
+   "value": 3,
+   "name": "Rice",
+   "rgb": "00A8E2",
+   "pixels": 11499053
+  },
+  {
+   "value": 4,
+   "name": "Sorghum",
+   "rgb": "FF9E0A",
+   "pixels": 27676255
+  },
+  {
+   "value": 5,
+   "name": "Soybeans",
+   "rgb": "267000",
+   "pixels": 407046129
+  },
+  {
+   "value": 6,
+   "name": "Sunflower",
+   "rgb": "FFFF00",
+   "pixels": 5775607
+  },
+  {
+   "value": 10,
+   "name": "Peanuts",
+   "rgb": "70A500",
+   "pixels": 7011354
+  },
+  {
+   "value": 11,
+   "name": "Tobacco",
+   "rgb": "00AF49",
+   "pixels": 439731
+  },
+  {
+   "value": 12,
+   "name": "Sweet Corn",
+   "rgb": "DDA50A",
+   "pixels": 59457
+  },
+  {
+   "value": 13,
+   "name": "Pop or Orn Corn",
+   "rgb": "DDA50A",
+   "pixels": 833211
+  },
+  {
+   "value": 14,
+   "name": "Mint",
+   "rgb": "7CD3FF",
+   "pixels": 50139
+  },
+  {
+   "value": 21,
+   "name": "Barley",
+   "rgb": "E2007C",
+   "pixels": 9981911
+  },
+  {
+   "value": 22,
+   "name": "Durum Wheat",
+   "rgb": "896054",
+   "pixels": 9035265
+  },
+  {
+   "value": 23,
+   "name": "Spring Wheat",
+   "rgb": "D8B56B",
+   "pixels": 57241271
+  },
+  {
+   "value": 24,
+   "name": "Winter Wheat",
+   "rgb": "A57000",
+   "pixels": 135893697
+  },
+  {
+   "value": 25,
+   "name": "Other Small Grains",
+   "rgb": "D69EBC",
+   "pixels": 130304
+  },
+  {
+   "value": 26,
+   "name": "Dbl Crop WinWht/Soybeans",
+   "rgb": "707000",
+   "pixels": 14625781
+  },
+  {
+   "value": 27,
+   "name": "Rye",
+   "rgb": "AA007C",
+   "pixels": 3392148
+  },
+  {
+   "value": 28,
+   "name": "Oats",
+   "rgb": "A05989",
+   "pixels": 7365227
+  },
+  {
+   "value": 29,
+   "name": "Millet",
+   "rgb": "700049",
+   "pixels": 3431378
+  },
+  {
+   "value": 30,
+   "name": "Speltz",
+   "rgb": "D69EBC",
+   "pixels": 16819
+  },
+  {
+   "value": 31,
+   "name": "Canola",
+   "rgb": "D1FF00",
+   "pixels": 8775204
+  },
+  {
+   "value": 32,
+   "name": "Flaxseed",
+   "rgb": "7C99FF",
+   "pixels": 921769
+  },
+  {
+   "value": 33,
+   "name": "Safflower",
+   "rgb": "D6D600",
+   "pixels": 810010
+  },
+  {
+   "value": 34,
+   "name": "Rape Seed",
+   "rgb": "D1FF00",
+   "pixels": 21299
+  },
+  {
+   "value": 35,
+   "name": "Mustard",
+   "rgb": "00AF49",
+   "pixels": 353707
+  },
+  {
+   "value": 36,
+   "name": "Alfalfa",
+   "rgb": "FFA5E2",
+   "pixels": 87682668
+  },
+  {
+   "value": 37,
+   "name": "Other Hay/Non Alfalfa",
+   "rgb": "A5F28C",
+   "pixels": 135583811
+  },
+  {
+   "value": 38,
+   "name": "Camelina",
+   "rgb": "00AF49",
+   "pixels": 1094
+  },
+  {
+   "value": 39,
+   "name": "Buckwheat",
+   "rgb": "D69EBC",
+   "pixels": 65774
+  },
+  {
+   "value": 41,
+   "name": "Sugarbeets",
+   "rgb": "A800E2",
+   "pixels": 4868662
+  },
+  {
+   "value": 42,
+   "name": "Dry Beans",
+   "rgb": "A50000",
+   "pixels": 9671521
+  },
+  {
+   "value": 43,
+   "name": "Potatoes",
+   "rgb": "702600",
+   "pixels": 3891171
+  },
+  {
+   "value": 44,
+   "name": "Other Crops",
+   "rgb": "00AF49",
+   "pixels": 320400
+  },
+  {
+   "value": 45,
+   "name": "Sugarcane",
+   "rgb": "AF7CFF",
+   "pixels": 4800695
+  },
+  {
+   "value": 46,
+   "name": "Sweet Potatoes",
+   "rgb": "702600",
+   "pixels": 651753
+  },
+  {
+   "value": 47,
+   "name": "Misc Vegs & Fruits",
+   "rgb": "FF6666",
+   "pixels": 18420
+  },
+  {
+   "value": 48,
+   "name": "Watermelons",
+   "rgb": "FF6666",
+   "pixels": 277648
+  },
+  {
+   "value": 49,
+   "name": "Onions",
+   "rgb": "FFCC66",
+   "pixels": 795324
+  },
+  {
+   "value": 50,
+   "name": "Cucumbers",
+   "rgb": "FF6666",
+   "pixels": 290677
+  },
+  {
+   "value": 51,
+   "name": "Chick Peas",
+   "rgb": "00AF49",
+   "pixels": 433
+  },
+  {
+   "value": 52,
+   "name": "Lentils",
+   "rgb": "00DDAF",
+   "pixels": 4920539
+  },
+  {
+   "value": 53,
+   "name": "Peas",
+   "rgb": "54FF00",
+   "pixels": 5649140
+  },
+  {
+   "value": 54,
+   "name": "Tomatoes",
+   "rgb": "F2A377",
+   "pixels": 705735
+  },
+  {
+   "value": 55,
+   "name": "Caneberries",
+   "rgb": "FF6666",
+   "pixels": 86688
+  },
+  {
+   "value": 56,
+   "name": "Hops",
+   "rgb": "00AF49",
+   "pixels": 289695
+  },
+  {
+   "value": 57,
+   "name": "Herbs",
+   "rgb": "7CD3FF",
+   "pixels": 501945
+  },
+  {
+   "value": 58,
+   "name": "Clover/Wildflowers",
+   "rgb": "E8BFFF",
+   "pixels": 936874
+  },
+  {
+   "value": 59,
+   "name": "Sod/Grass Seed",
+   "rgb": "AFFFDD",
+   "pixels": 5430308
+  },
+  {
+   "value": 60,
+   "name": "Switchgrass",
+   "rgb": "00AF49",
+   "pixels": 34755
+  },
+  {
+   "value": 61,
+   "name": "Fallow/Idle Cropland",
+   "rgb": "BFBF77",
+   "pixels": 95965116
+  },
+  {
+   "value": 62,
+   "name": "Pasture/Grass",
+   "rgb": "000000",
+   "pixels": 0
+  },
+  {
+   "value": 63,
+   "name": "Forest",
+   "rgb": "93CC93",
+   "pixels": 0
+  },
+  {
+   "value": 64,
+   "name": "Shrubland",
+   "rgb": "C6D69E",
+   "pixels": 0
+  },
+  {
+   "value": 65,
+   "name": "Barren",
+   "rgb": "CCBFA3",
+   "pixels": 0
+  },
+  {
+   "value": 66,
+   "name": "Cherries",
+   "rgb": "FF00FF",
+   "pixels": 871504
+  },
+  {
+   "value": 67,
+   "name": "Peaches",
+   "rgb": "FF8EAA",
+   "pixels": 232962
+  },
+  {
+   "value": 68,
+   "name": "Apples",
+   "rgb": "BA004F",
+   "pixels": 1924084
+  },
+  {
+   "value": 69,
+   "name": "Grapes",
+   "rgb": "704489",
+   "pixels": 5127811
+  },
+  {
+   "value": 70,
+   "name": "Christmas Trees",
+   "rgb": "007777",
+   "pixels": 437798
+  },
+  {
+   "value": 71,
+   "name": "Other Tree Crops",
+   "rgb": "AF9970",
+   "pixels": 607024
+  },
+  {
+   "value": 72,
+   "name": "Citrus",
+   "rgb": "FFFF7C",
+   "pixels": 572167
+  },
+  {
+   "value": 74,
+   "name": "Pecans",
+   "rgb": "B5705B",
+   "pixels": 3374448
+  },
+  {
+   "value": 75,
+   "name": "Almonds",
+   "rgb": "00A582",
+   "pixels": 6409914
+  },
+  {
+   "value": 76,
+   "name": "Walnuts",
+   "rgb": "E8D6AF",
+   "pixels": 2702557
+  },
+  {
+   "value": 77,
+   "name": "Pears",
+   "rgb": "AF9970",
+   "pixels": 187097
+  },
+  {
+   "value": 81,
+   "name": "Clouds/No Data",
+   "rgb": "F2F2F2",
+   "pixels": 0
+  },
+  {
+   "value": 82,
+   "name": "Developed",
+   "rgb": "999999",
+   "pixels": 0
+  },
+  {
+   "value": 83,
+   "name": "Water",
+   "rgb": "4970A3",
+   "pixels": 0
+  },
+  {
+   "value": 87,
+   "name": "Wetlands",
+   "rgb": "7CAFAF",
+   "pixels": 0
+  },
+  {
+   "value": 88,
+   "name": "Nonag/Undefined",
+   "rgb": "E8FFBF",
+   "pixels": 0
+  },
+  {
+   "value": 92,
+   "name": "Aquaculture",
+   "rgb": "00FFFF",
+   "pixels": 1169750
+  },
+  {
+   "value": 111,
+   "name": "Open Water",
+   "rgb": "4970A3",
+   "pixels": 156252641
+  },
+  {
+   "value": 112,
+   "name": "Perennial Ice/Snow",
+   "rgb": "D3E2F9",
+   "pixels": 1625940
+  },
+  {
+   "value": 121,
+   "name": "Developed/Open Space",
+   "rgb": "999999",
+   "pixels": 285567111
+  },
+  {
+   "value": 122,
+   "name": "Developed/Low Intensity",
+   "rgb": "999999",
+   "pixels": 129257508
+  },
+  {
+   "value": 123,
+   "name": "Developed/Med Intensity",
+   "rgb": "999999",
+   "pixels": 60478378
+  },
+  {
+   "value": 124,
+   "name": "Developed/High Intensity",
+   "rgb": "999999",
+   "pixels": 20597146
+  },
+  {
+   "value": 131,
+   "name": "Barren",
+   "rgb": "CCBFA3",
+   "pixels": 97692342
+  },
+  {
+   "value": 141,
+   "name": "Deciduous Forest",
+   "rgb": "93CC93",
+   "pixels": 1103871886
+  },
+  {
+   "value": 142,
+   "name": "Evergreen Forest",
+   "rgb": "93CC93",
+   "pixels": 1088584530
+  },
+  {
+   "value": 143,
+   "name": "Mixed Forest",
+   "rgb": "93CC93",
+   "pixels": 126345892
+  },
+  {
+   "value": 152,
+   "name": "Shrubland",
+   "rgb": "C6D69E",
+   "pixels": 2088658314
+  },
+  {
+   "value": 176,
+   "name": "Grassland/Pasture",
+   "rgb": "E8FFBF",
+   "pixels": 1459335710
+  },
+  {
+   "value": 190,
+   "name": "Woody Wetlands",
+   "rgb": "7CAFAF",
+   "pixels": 351376327
+  },
+  {
+   "value": 195,
+   "name": "Herbaceous Wetlands",
+   "rgb": "7CAFAF",
+   "pixels": 102101704
+  },
+  {
+   "value": 204,
+   "name": "Pistachios",
+   "rgb": "00FF8C",
+   "pixels": 2102990
+  },
+  {
+   "value": 205,
+   "name": "Triticale",
+   "rgb": "D69EBC",
+   "pixels": 1798273
+  },
+  {
+   "value": 206,
+   "name": "Carrots",
+   "rgb": "FF6666",
+   "pixels": 276723
+  },
+  {
+   "value": 207,
+   "name": "Asparagus",
+   "rgb": "FF6666",
+   "pixels": 11123
+  },
+  {
+   "value": 208,
+   "name": "Garlic",
+   "rgb": "FF6666",
+   "pixels": 104930
+  },
+  {
+   "value": 209,
+   "name": "Cantaloupes",
+   "rgb": "FF6666",
+   "pixels": 199228
+  },
+  {
+   "value": 210,
+   "name": "Prunes",
+   "rgb": "FF8EAA",
+   "pixels": 0
+  },
+  {
+   "value": 211,
+   "name": "Olives",
+   "rgb": "334933",
+   "pixels": 182198
+  },
+  {
+   "value": 212,
+   "name": "Oranges",
+   "rgb": "E27026",
+   "pixels": 4522024
+  },
+  {
+   "value": 213,
+   "name": "Honeydew Melons",
+   "rgb": "FF6666",
+   "pixels": 41478
+  },
+  {
+   "value": 214,
+   "name": "Broccoli",
+   "rgb": "FF6666",
+   "pixels": 83140
+  },
+  {
+   "value": 215,
+   "name": "Avocados",
+   "rgb": "000000",
+   "pixels": 0
+  },
+  {
+   "value": 216,
+   "name": "Peppers",
+   "rgb": "FF6666",
+   "pixels": 103252
+  },
+  {
+   "value": 217,
+   "name": "Pomegranates",
+   "rgb": "AF9970",
+   "pixels": 176218
+  },
+  {
+   "value": 218,
+   "name": "Nectarines",
+   "rgb": "FF8EAA",
+   "pixels": 14400
+  },
+  {
+   "value": 219,
+   "name": "Greens",
+   "rgb": "FF6666",
+   "pixels": 196584
+  },
+  {
+   "value": 220,
+   "name": "Plums",
+   "rgb": "FF8EAA",
+   "pixels": 271422
+  },
+  {
+   "value": 221,
+   "name": "Strawberries",
+   "rgb": "FF6666",
+   "pixels": 125429
+  },
+  {
+   "value": 222,
+   "name": "Squash",
+   "rgb": "FF6666",
+   "pixels": 156003
+  },
+  {
+   "value": 223,
+   "name": "Apricots",
+   "rgb": "FF8EAA",
+   "pixels": 1808
+  },
+  {
+   "value": 224,
+   "name": "Vetch",
+   "rgb": "00AF49",
+   "pixels": 70571
+  },
+  {
+   "value": 225,
+   "name": "Dbl Crop WinWht/Corn",
+   "rgb": "FFD300",
+   "pixels": 1645709
+  },
+  {
+   "value": 226,
+   "name": "Dbl Crop Oats/Corn",
+   "rgb": "FFD300",
+   "pixels": 349240
+  },
+  {
+   "value": 227,
+   "name": "Lettuce",
+   "rgb": "FF6666",
+   "pixels": 240885
+  },
+  {
+   "value": 228,
+   "name": "Dbl Crop Triticale/Corn",
+   "rgb": "000000",
+   "pixels": 0
+  },
+  {
+   "value": 229,
+   "name": "Pumpkins",
+   "rgb": "FF6666",
+   "pixels": 166302
+  },
+  {
+   "value": 230,
+   "name": "Dbl Crop Lettuce/Durum Wht",
+   "rgb": "896054",
+   "pixels": 0
+  },
+  {
+   "value": 231,
+   "name": "Dbl Crop Lettuce/Cantaloupe",
+   "rgb": "FF6666",
+   "pixels": 17798
+  },
+  {
+   "value": 232,
+   "name": "Dbl Crop Lettuce/Cotton",
+   "rgb": "FF2626",
+   "pixels": 42320
+  },
+  {
+   "value": 233,
+   "name": "Dbl Crop Lettuce/Barley",
+   "rgb": "E2007C",
+   "pixels": 1000
+  },
+  {
+   "value": 234,
+   "name": "Dbl Crop Durum Wht/Sorghum",
+   "rgb": "FF9E0A",
+   "pixels": 0
+  },
+  {
+   "value": 235,
+   "name": "Dbl Crop Barley/Sorghum",
+   "rgb": "FF9E0A",
+   "pixels": 0
+  },
+  {
+   "value": 236,
+   "name": "Dbl Crop WinWht/Sorghum",
+   "rgb": "A57000",
+   "pixels": 844223
+  },
+  {
+   "value": 237,
+   "name": "Dbl Crop Barley/Corn",
+   "rgb": "FFD300",
+   "pixels": 101836
+  },
+  {
+   "value": 238,
+   "name": "Dbl Crop WinWht/Cotton",
+   "rgb": "A57000",
+   "pixels": 1039698
+  },
+  {
+   "value": 239,
+   "name": "Dbl Crop Soybeans/Cotton",
+   "rgb": "267000",
+   "pixels": 27
+  },
+  {
+   "value": 240,
+   "name": "Dbl Crop Soybeans/Oats",
+   "rgb": "267000",
+   "pixels": 101048
+  },
+  {
+   "value": 241,
+   "name": "Dbl Crop Corn/Soybeans",
+   "rgb": "FFD300",
+   "pixels": 30248
+  },
+  {
+   "value": 242,
+   "name": "Blueberries",
+   "rgb": "000099",
+   "pixels": 1004117
+  },
+  {
+   "value": 243,
+   "name": "Cabbage",
+   "rgb": "FF6666",
+   "pixels": 111642
+  },
+  {
+   "value": 244,
+   "name": "Cauliflower",
+   "rgb": "FF6666",
+   "pixels": 16820
+  },
+  {
+   "value": 245,
+   "name": "Celery",
+   "rgb": "FF6666",
+   "pixels": 7628
+  },
+  {
+   "value": 246,
+   "name": "Radishes",
+   "rgb": "FF6666",
+   "pixels": 56910
+  },
+  {
+   "value": 247,
+   "name": "Turnips",
+   "rgb": "FF6666",
+   "pixels": 8917
+  },
+  {
+   "value": 248,
+   "name": "Eggplants",
+   "rgb": "FF6666",
+   "pixels": 2170
+  },
+  {
+   "value": 249,
+   "name": "Gourds",
+   "rgb": "FF6666",
+   "pixels": 83
+  },
+  {
+   "value": 250,
+   "name": "Cranberries",
+   "rgb": "FF6666",
+   "pixels": 86095
+  },
+  {
+   "value": 254,
+   "name": "Dbl Crop Barley/Soybeans",
+   "rgb": "267000",
+   "pixels": 227692
+  }
+ ],
+ "pixels": 14846299153,
+ "converted": "2026-12-25T05:51:51Z",
+ "overviews": {
+  "overview": {
+   "name": "overview.tif",
+   "size": 10565644,
+   "sha256": "36de23d066f4aa3668907d9e3a790f906d247cbccb7133cc7b99135653c7dfb1",
+   "md5": "7bbc54eb53faad23ae111531f78abec8",
+   "shape": [
+    6712,
+    11387
+   ],
+   "transform": [
+    611.49622628141,
+    0.0,
+    -14236855.140283788,
+    0.0,
+    -611.49622628141,
+    6728904.474000636
+   ]
+  },
+  "overview-crops": {
+   "name": "overview-crops.tif",
+   "size": 5563791,
+   "sha256": "e1aee4e684e02dd3b62667b3378585e93b2c2af22abe1cb53cafcd840daab69f",
+   "md5": "ba62cee24d379b8d155c9362234e57cf",
+   "shape": [
+    6712,
+    11387
+   ],
+   "transform": [
+    611.49622628141,
+    0.0,
+    -14236855.140283788,
+    0.0,
+    -611.49622628141,
+    6728904.474000636
+   ]
+  }
+ },
+ "footprint": [
+  -124.7498,
+  24.5321,
+  -66.9397,
+  49.3931
+ ]
+}

@@ -1,0 +1,1222 @@
+{
+ "type": "Feature",
+ "stac_version": "1.1.0",
+ "stac_extensions": [
+  "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+  "https://stac-extensions.github.io/projection/v2.0.0/schema.json",
+  "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+  "https://stac-extensions.github.io/raster/v2.0.0/schema.json",
+  "https://stac-extensions.github.io/classification/v2.0.0/schema.json",
+  "https://stac-extensions.github.io/scientific/v1.0.0/schema.json"
+ ],
+ "id": "cdl-2018",
+ "collection": "cdl-30m",
+ "bbox": [
+  -124.7498,
+  24.5321,
+  -66.9397,
+  49.3931
+ ],
+ "geometry": {
+  "type": "Polygon",
+  "coordinates": [
+   [
+    [
+     -124.7498,
+     24.5321
+    ],
+    [
+     -66.9397,
+     24.5321
+    ],
+    [
+     -66.9397,
+     49.3931
+    ],
+    [
+     -124.7498,
+     49.3931
+    ],
+    [
+     -124.7498,
+     24.5321
+    ]
+   ]
+  ]
+ },
+ "properties": {
+  "title": "Cropland Data Layer 2018, 30 m",
+  "description": "NASS's crop-specific land cover map of the conterminous United States for the 2018 growing season, classified at 30 m.",
+  "datetime": null,
+  "start_datetime": "2018-01-01T00:00:00Z",
+  "end_datetime": "2018-12-31T23:59:59Z",
+  "proj:code": "EPSG:5070",
+  "proj:shape": [
+   96523,
+   153811
+  ],
+  "proj:transform": [
+   30.0,
+   0.0,
+   -2356095.0,
+   0.0,
+   -30.0,
+   3172605.0
+  ],
+  "proj:bbox": [
+   -2356095.0,
+   276915.0,
+   2258235.0,
+   3172605.0
+  ],
+  "gsd": 30,
+  "cdl:year": 2018,
+  "cdl:production": "classified-30m",
+  "cdl:released": "2019-02-15",
+  "cdl:source_updated": "2026-10-05T16:58:17Z",
+  "sci:citation": "United States Department of Agriculture (USDA) National Agricultural Statistics Service (NASS), 20190215, 2018 Cropland Data Layer: USDA NASS, USDA NASS Marketing and Information Services Office, Washington, D.C."
+ },
+ "links": [
+  {
+   "rel": "root",
+   "href": "../../../catalog.json",
+   "type": "application/json",
+   "title": "USDA NASS Cropland Data Layer"
+  },
+  {
+   "rel": "parent",
+   "href": "../catalog.json",
+   "type": "application/json",
+   "title": "2008 to 2023: classified at 30 m"
+  },
+  {
+   "rel": "collection",
+   "href": "../../collection.json",
+   "type": "application/json",
+   "title": "Cropland Data Layer, 30 m, annual"
+  },
+  {
+   "rel": "license",
+   "href": "https://www.nass.usda.gov/Research_and_Science/Cropland/metadata/metadata_CDL25_FGDC-STD-001-1998.htm",
+   "type": "text/html",
+   "title": "NASS CDL metadata, Use_Constraints: \"considered public domain and free to redistribute\""
+  },
+  {
+   "rel": "license",
+   "href": "https://www.usa.gov/government-copyright",
+   "type": "text/html",
+   "title": "U.S. government works are not subject to copyright in the United States"
+  },
+  {
+   "rel": "via",
+   "href": "https://www.nass.usda.gov/Research_and_Science/Cropland/Release/index.php",
+   "type": "text/html",
+   "title": "NASS Cropland Data Layer releases (national download page)"
+  },
+  {
+   "rel": "alternate",
+   "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/usda-cdl/cdl-30m/classified-30m/cdl-2018/cdl-2018.json",
+   "type": "text/html",
+   "title": "Open in the data browser"
+  }
+ ],
+ "assets": {
+  "data": {
+   "href": "./2018_30m_cdls.tif",
+   "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+   "roles": [
+    "data"
+   ],
+   "title": "Cropland Data Layer 2018, 30 m class codes (COG)",
+   "description": "NASS's national 30 m CDL for 2018 (classified at 30 m), converted from `2018_30m_cdls.tif` in NASS's zip to a cloud-optimized GeoTIFF: one uint8 band of NASS class codes, NASS's colour table embedded, DEFLATE, 512 px blocks, internal overviews by mode resampling, nodata 0 (Background), CRS tagged EPSG:5070. Every pixel was compared with NASS's file after conversion.",
+   "file:size": 1753202443,
+   "file:checksum": "1220764b9e7e993b781d988cad62d0d85e4e0c8541ca3b87d0945043603c0d61b74a",
+   "data_type": "uint8",
+   "nodata": 0,
+   "raster:spatial_resolution": 30,
+   "raster:sampling": "area",
+   "classification:classes": [
+    {
+     "value": 0,
+     "name": "background",
+     "title": "Background",
+     "color_hint": "000000",
+     "description": "NASS code 0, \"Background\": outside the conterminous United States. NASS's data dictionary files it as \"NO DATA, BACKGROUND\"; the COGs declare 0 as nodata.",
+     "nodata": true
+    },
+    {
+     "value": 1,
+     "name": "corn",
+     "title": "Corn",
+     "color_hint": "FFD300",
+     "description": "NASS code 1, \"Corn\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 2,
+     "name": "cotton",
+     "title": "Cotton",
+     "color_hint": "FF2626",
+     "description": "NASS code 2, \"Cotton\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 3,
+     "name": "rice",
+     "title": "Rice",
+     "color_hint": "00A8E4",
+     "description": "NASS code 3, \"Rice\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 4,
+     "name": "sorghum",
+     "title": "Sorghum",
+     "color_hint": "FF9E0B",
+     "description": "NASS code 4, \"Sorghum\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 5,
+     "name": "soybeans",
+     "title": "Soybeans",
+     "color_hint": "267000",
+     "description": "NASS code 5, \"Soybeans\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 6,
+     "name": "sunflower",
+     "title": "Sunflower",
+     "color_hint": "FFFF00",
+     "description": "NASS code 6, \"Sunflower\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 10,
+     "name": "peanuts",
+     "title": "Peanuts",
+     "color_hint": "70A500",
+     "description": "NASS code 10, \"Peanuts\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 11,
+     "name": "tobacco",
+     "title": "Tobacco",
+     "color_hint": "00AF4B",
+     "description": "NASS code 11, \"Tobacco\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 12,
+     "name": "sweet_corn",
+     "title": "Sweet Corn",
+     "color_hint": "DDA50B",
+     "description": "NASS code 12, \"Sweet Corn\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 13,
+     "name": "pop_or_orn_corn",
+     "title": "Pop or Orn Corn",
+     "color_hint": "DDA50B",
+     "description": "NASS code 13, \"Pop or Orn Corn\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 14,
+     "name": "mint",
+     "title": "Mint",
+     "color_hint": "7ED3FF",
+     "description": "NASS code 14, \"Mint\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 21,
+     "name": "barley",
+     "title": "Barley",
+     "color_hint": "E2007C",
+     "description": "NASS code 21, \"Barley\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 22,
+     "name": "durum_wheat",
+     "title": "Durum Wheat",
+     "color_hint": "896254",
+     "description": "NASS code 22, \"Durum Wheat\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 23,
+     "name": "spring_wheat",
+     "title": "Spring Wheat",
+     "color_hint": "D8B56B",
+     "description": "NASS code 23, \"Spring Wheat\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 24,
+     "name": "winter_wheat",
+     "title": "Winter Wheat",
+     "color_hint": "A57000",
+     "description": "NASS code 24, \"Winter Wheat\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 25,
+     "name": "other_small_grains",
+     "title": "Other Small Grains",
+     "color_hint": "D69EBC",
+     "description": "NASS code 25, \"Other Small Grains\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 26,
+     "name": "dbl_crop_winwht_soybeans",
+     "title": "Dbl Crop WinWht/Soybeans",
+     "color_hint": "707000",
+     "description": "NASS code 26, \"Dbl Crop WinWht/Soybeans\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 27,
+     "name": "rye",
+     "title": "Rye",
+     "color_hint": "AC007C",
+     "description": "NASS code 27, \"Rye\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 28,
+     "name": "oats",
+     "title": "Oats",
+     "color_hint": "A05989",
+     "description": "NASS code 28, \"Oats\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 29,
+     "name": "millet",
+     "title": "Millet",
+     "color_hint": "700049",
+     "description": "NASS code 29, \"Millet\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 30,
+     "name": "speltz",
+     "title": "Speltz",
+     "color_hint": "D69EBC",
+     "description": "NASS code 30, \"Speltz\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 31,
+     "name": "canola",
+     "title": "Canola",
+     "color_hint": "D1FF00",
+     "description": "NASS code 31, \"Canola\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 32,
+     "name": "flaxseed",
+     "title": "Flaxseed",
+     "color_hint": "7E99FF",
+     "description": "NASS code 32, \"Flaxseed\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 33,
+     "name": "safflower",
+     "title": "Safflower",
+     "color_hint": "D6D600",
+     "description": "NASS code 33, \"Safflower\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 34,
+     "name": "rape_seed",
+     "title": "Rape Seed",
+     "color_hint": "D1FF00",
+     "description": "NASS code 34, \"Rape Seed\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 35,
+     "name": "mustard",
+     "title": "Mustard",
+     "color_hint": "00AF4B",
+     "description": "NASS code 35, \"Mustard\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 36,
+     "name": "alfalfa",
+     "title": "Alfalfa",
+     "color_hint": "FFA5E2",
+     "description": "NASS code 36, \"Alfalfa\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 37,
+     "name": "other_hay_non_alfalfa",
+     "title": "Other Hay/Non Alfalfa",
+     "color_hint": "A5F28C",
+     "description": "NASS code 37, \"Other Hay/Non Alfalfa\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 38,
+     "name": "camelina",
+     "title": "Camelina",
+     "color_hint": "00AF4B",
+     "description": "NASS code 38, \"Camelina\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 39,
+     "name": "buckwheat",
+     "title": "Buckwheat",
+     "color_hint": "D69EBC",
+     "description": "NASS code 39, \"Buckwheat\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 41,
+     "name": "sugarbeets",
+     "title": "Sugarbeets",
+     "color_hint": "A800E4",
+     "description": "NASS code 41, \"Sugarbeets\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 42,
+     "name": "dry_beans",
+     "title": "Dry Beans",
+     "color_hint": "A50000",
+     "description": "NASS code 42, \"Dry Beans\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 43,
+     "name": "potatoes",
+     "title": "Potatoes",
+     "color_hint": "702600",
+     "description": "NASS code 43, \"Potatoes\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 44,
+     "name": "other_crops",
+     "title": "Other Crops",
+     "color_hint": "00AF4B",
+     "description": "NASS code 44, \"Other Crops\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 45,
+     "name": "sugarcane",
+     "title": "Sugarcane",
+     "color_hint": "B17EFF",
+     "description": "NASS code 45, \"Sugarcane\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 46,
+     "name": "sweet_potatoes",
+     "title": "Sweet Potatoes",
+     "color_hint": "702600",
+     "description": "NASS code 46, \"Sweet Potatoes\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 47,
+     "name": "misc_vegs_fruits",
+     "title": "Misc Vegs & Fruits",
+     "color_hint": "FF6666",
+     "description": "NASS code 47, \"Misc Vegs & Fruits\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 48,
+     "name": "watermelons",
+     "title": "Watermelons",
+     "color_hint": "FF6666",
+     "description": "NASS code 48, \"Watermelons\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 49,
+     "name": "onions",
+     "title": "Onions",
+     "color_hint": "FFCC66",
+     "description": "NASS code 49, \"Onions\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 50,
+     "name": "cucumbers",
+     "title": "Cucumbers",
+     "color_hint": "FF6666",
+     "description": "NASS code 50, \"Cucumbers\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 51,
+     "name": "chick_peas",
+     "title": "Chick Peas",
+     "color_hint": "00AF4B",
+     "description": "NASS code 51, \"Chick Peas\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 52,
+     "name": "lentils",
+     "title": "Lentils",
+     "color_hint": "00DDAF",
+     "description": "NASS code 52, \"Lentils\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 53,
+     "name": "peas",
+     "title": "Peas",
+     "color_hint": "54FF00",
+     "description": "NASS code 53, \"Peas\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 54,
+     "name": "tomatoes",
+     "title": "Tomatoes",
+     "color_hint": "F2A377",
+     "description": "NASS code 54, \"Tomatoes\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 55,
+     "name": "caneberries",
+     "title": "Caneberries",
+     "color_hint": "FF6666",
+     "description": "NASS code 55, \"Caneberries\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 56,
+     "name": "hops",
+     "title": "Hops",
+     "color_hint": "00AF4B",
+     "description": "NASS code 56, \"Hops\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 57,
+     "name": "herbs",
+     "title": "Herbs",
+     "color_hint": "7ED3FF",
+     "description": "NASS code 57, \"Herbs\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 58,
+     "name": "clover_wildflowers",
+     "title": "Clover/Wildflowers",
+     "color_hint": "E8BFFF",
+     "description": "NASS code 58, \"Clover/Wildflowers\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 59,
+     "name": "sod_grass_seed",
+     "title": "Sod/Grass Seed",
+     "color_hint": "AFFFDD",
+     "description": "NASS code 59, \"Sod/Grass Seed\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 60,
+     "name": "switchgrass",
+     "title": "Switchgrass",
+     "color_hint": "00AF4B",
+     "description": "NASS code 60, \"Switchgrass\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 61,
+     "name": "fallow_idle_cropland",
+     "title": "Fallow/Idle Cropland",
+     "color_hint": "BFBF77",
+     "description": "NASS code 61, \"Fallow/Idle Cropland\", in NASS's \"NON-CROP\" group."
+    },
+    {
+     "value": 62,
+     "name": "pasture_grass",
+     "title": "Pasture/Grass",
+     "color_hint": "000000",
+     "description": "NASS code 62, \"Pasture/Grass\", in NASS's \"NON-CROP\" group."
+    },
+    {
+     "value": 63,
+     "name": "forest",
+     "title": "Forest",
+     "color_hint": "93CC93",
+     "description": "NASS code 63, \"Forest\", in NASS's \"NON-CROP\" group."
+    },
+    {
+     "value": 64,
+     "name": "shrubland",
+     "title": "Shrubland",
+     "color_hint": "C6D69E",
+     "description": "NASS code 64, \"Shrubland\", in NASS's \"NON-CROP\" group."
+    },
+    {
+     "value": 65,
+     "name": "barren",
+     "title": "Barren",
+     "color_hint": "CCBFA3",
+     "description": "NASS code 65, \"Barren\", in NASS's \"NON-CROP\" group."
+    },
+    {
+     "value": 66,
+     "name": "cherries",
+     "title": "Cherries",
+     "color_hint": "FF00FF",
+     "description": "NASS code 66, \"Cherries\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 67,
+     "name": "peaches",
+     "title": "Peaches",
+     "color_hint": "FF8EAA",
+     "description": "NASS code 67, \"Peaches\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 68,
+     "name": "apples",
+     "title": "Apples",
+     "color_hint": "BA004F",
+     "description": "NASS code 68, \"Apples\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 69,
+     "name": "grapes",
+     "title": "Grapes",
+     "color_hint": "704489",
+     "description": "NASS code 69, \"Grapes\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 70,
+     "name": "christmas_trees",
+     "title": "Christmas Trees",
+     "color_hint": "007777",
+     "description": "NASS code 70, \"Christmas Trees\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 71,
+     "name": "other_tree_crops",
+     "title": "Other Tree Crops",
+     "color_hint": "B19A70",
+     "description": "NASS code 71, \"Other Tree Crops\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 72,
+     "name": "citrus",
+     "title": "Citrus",
+     "color_hint": "FFFF7E",
+     "description": "NASS code 72, \"Citrus\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 74,
+     "name": "pecans",
+     "title": "Pecans",
+     "color_hint": "B5705B",
+     "description": "NASS code 74, \"Pecans\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 75,
+     "name": "almonds",
+     "title": "Almonds",
+     "color_hint": "00A582",
+     "description": "NASS code 75, \"Almonds\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 76,
+     "name": "walnuts",
+     "title": "Walnuts",
+     "color_hint": "E9D6AF",
+     "description": "NASS code 76, \"Walnuts\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 77,
+     "name": "pears",
+     "title": "Pears",
+     "color_hint": "B19A70",
+     "description": "NASS code 77, \"Pears\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 81,
+     "name": "clouds_no_data",
+     "title": "Clouds/No Data",
+     "color_hint": "F2F2F2",
+     "description": "NASS code 81, \"Clouds/No Data\", in NASS's \"OTHER\" group."
+    },
+    {
+     "value": 82,
+     "name": "developed",
+     "title": "Developed",
+     "color_hint": "9A9A9A",
+     "description": "NASS code 82, \"Developed\", in NASS's \"OTHER\" group."
+    },
+    {
+     "value": 83,
+     "name": "water",
+     "title": "Water",
+     "color_hint": "4B70A3",
+     "description": "NASS code 83, \"Water\", in NASS's \"OTHER\" group."
+    },
+    {
+     "value": 87,
+     "name": "wetlands",
+     "title": "Wetlands",
+     "color_hint": "7EB1B1",
+     "description": "NASS code 87, \"Wetlands\", in NASS's \"OTHER\" group."
+    },
+    {
+     "value": 88,
+     "name": "nonag_undefined",
+     "title": "Nonag/Undefined",
+     "color_hint": "E8FFBF",
+     "description": "NASS code 88, \"Nonag/Undefined\", in NASS's \"OTHER\" group."
+    },
+    {
+     "value": 92,
+     "name": "aquaculture",
+     "title": "Aquaculture",
+     "color_hint": "00FFFF",
+     "description": "NASS code 92, \"Aquaculture\", in NASS's \"OTHER\" group."
+    },
+    {
+     "value": 111,
+     "name": "open_water",
+     "title": "Open Water",
+     "color_hint": "4B70A3",
+     "description": "NASS code 111, \"Open Water\", in NASS's \"NLCD-DERIVED CLASSES\" group."
+    },
+    {
+     "value": 112,
+     "name": "perennial_ice_snow",
+     "title": "Perennial Ice/Snow",
+     "color_hint": "D3E2F9",
+     "description": "NASS code 112, \"Perennial Ice/Snow\", in NASS's \"NLCD-DERIVED CLASSES\" group."
+    },
+    {
+     "value": 121,
+     "name": "developed_open_space",
+     "title": "Developed/Open Space",
+     "color_hint": "9A9A9A",
+     "description": "NASS code 121, \"Developed/Open Space\", in NASS's \"NLCD-DERIVED CLASSES\" group."
+    },
+    {
+     "value": 122,
+     "name": "developed_low_intensity",
+     "title": "Developed/Low Intensity",
+     "color_hint": "9A9A9A",
+     "description": "NASS code 122, \"Developed/Low Intensity\", in NASS's \"NLCD-DERIVED CLASSES\" group."
+    },
+    {
+     "value": 123,
+     "name": "developed_med_intensity",
+     "title": "Developed/Med Intensity",
+     "color_hint": "9A9A9A",
+     "description": "NASS code 123, \"Developed/Med Intensity\", in NASS's \"NLCD-DERIVED CLASSES\" group."
+    },
+    {
+     "value": 124,
+     "name": "developed_high_intensity",
+     "title": "Developed/High Intensity",
+     "color_hint": "9A9A9A",
+     "description": "NASS code 124, \"Developed/High Intensity\", in NASS's \"NLCD-DERIVED CLASSES\" group."
+    },
+    {
+     "value": 131,
+     "name": "barren",
+     "title": "Barren",
+     "color_hint": "CCBFA3",
+     "description": "NASS code 131, \"Barren\", in NASS's \"NLCD-DERIVED CLASSES\" group."
+    },
+    {
+     "value": 141,
+     "name": "deciduous_forest",
+     "title": "Deciduous Forest",
+     "color_hint": "93CC93",
+     "description": "NASS code 141, \"Deciduous Forest\", in NASS's \"NLCD-DERIVED CLASSES\" group."
+    },
+    {
+     "value": 142,
+     "name": "evergreen_forest",
+     "title": "Evergreen Forest",
+     "color_hint": "93CC93",
+     "description": "NASS code 142, \"Evergreen Forest\", in NASS's \"NLCD-DERIVED CLASSES\" group."
+    },
+    {
+     "value": 143,
+     "name": "mixed_forest",
+     "title": "Mixed Forest",
+     "color_hint": "93CC93",
+     "description": "NASS code 143, \"Mixed Forest\", in NASS's \"NLCD-DERIVED CLASSES\" group."
+    },
+    {
+     "value": 152,
+     "name": "shrubland",
+     "title": "Shrubland",
+     "color_hint": "C6D69E",
+     "description": "NASS code 152, \"Shrubland\", in NASS's \"NLCD-DERIVED CLASSES\" group."
+    },
+    {
+     "value": 176,
+     "name": "grassland_pasture",
+     "title": "Grassland/Pasture",
+     "color_hint": "E8FFBF",
+     "description": "NASS code 176, \"Grassland/Pasture\", in NASS's \"NLCD-DERIVED CLASSES\" group."
+    },
+    {
+     "value": 190,
+     "name": "woody_wetlands",
+     "title": "Woody Wetlands",
+     "color_hint": "7EB1B1",
+     "description": "NASS code 190, \"Woody Wetlands\", in NASS's \"NLCD-DERIVED CLASSES\" group."
+    },
+    {
+     "value": 195,
+     "name": "herbaceous_wetlands",
+     "title": "Herbaceous Wetlands",
+     "color_hint": "7EB1B1",
+     "description": "NASS code 195, \"Herbaceous Wetlands\", in NASS's \"NLCD-DERIVED CLASSES\" group."
+    },
+    {
+     "value": 204,
+     "name": "pistachios",
+     "title": "Pistachios",
+     "color_hint": "00FF8C",
+     "description": "NASS code 204, \"Pistachios\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 205,
+     "name": "triticale",
+     "title": "Triticale",
+     "color_hint": "D69EBC",
+     "description": "NASS code 205, \"Triticale\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 206,
+     "name": "carrots",
+     "title": "Carrots",
+     "color_hint": "FF6666",
+     "description": "NASS code 206, \"Carrots\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 207,
+     "name": "asparagus",
+     "title": "Asparagus",
+     "color_hint": "FF6666",
+     "description": "NASS code 207, \"Asparagus\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 208,
+     "name": "garlic",
+     "title": "Garlic",
+     "color_hint": "FF6666",
+     "description": "NASS code 208, \"Garlic\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 209,
+     "name": "cantaloupes",
+     "title": "Cantaloupes",
+     "color_hint": "FF6666",
+     "description": "NASS code 209, \"Cantaloupes\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 210,
+     "name": "prunes",
+     "title": "Prunes",
+     "color_hint": "FF8EAA",
+     "description": "NASS code 210, \"Prunes\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 211,
+     "name": "olives",
+     "title": "Olives",
+     "color_hint": "334933",
+     "description": "NASS code 211, \"Olives\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 212,
+     "name": "oranges",
+     "title": "Oranges",
+     "color_hint": "E47026",
+     "description": "NASS code 212, \"Oranges\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 213,
+     "name": "honeydew_melons",
+     "title": "Honeydew Melons",
+     "color_hint": "FF6666",
+     "description": "NASS code 213, \"Honeydew Melons\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 214,
+     "name": "broccoli",
+     "title": "Broccoli",
+     "color_hint": "FF6666",
+     "description": "NASS code 214, \"Broccoli\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 215,
+     "name": "avocados",
+     "title": "Avocados",
+     "color_hint": "66994C",
+     "description": "NASS code 215, \"Avocados\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 216,
+     "name": "peppers",
+     "title": "Peppers",
+     "color_hint": "FF6666",
+     "description": "NASS code 216, \"Peppers\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 217,
+     "name": "pomegranates",
+     "title": "Pomegranates",
+     "color_hint": "B19A70",
+     "description": "NASS code 217, \"Pomegranates\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 218,
+     "name": "nectarines",
+     "title": "Nectarines",
+     "color_hint": "FF8EAA",
+     "description": "NASS code 218, \"Nectarines\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 219,
+     "name": "greens",
+     "title": "Greens",
+     "color_hint": "FF6666",
+     "description": "NASS code 219, \"Greens\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 220,
+     "name": "plums",
+     "title": "Plums",
+     "color_hint": "FF8EAA",
+     "description": "NASS code 220, \"Plums\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 221,
+     "name": "strawberries",
+     "title": "Strawberries",
+     "color_hint": "FF6666",
+     "description": "NASS code 221, \"Strawberries\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 222,
+     "name": "squash",
+     "title": "Squash",
+     "color_hint": "FF6666",
+     "description": "NASS code 222, \"Squash\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 223,
+     "name": "apricots",
+     "title": "Apricots",
+     "color_hint": "FF8EAA",
+     "description": "NASS code 223, \"Apricots\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 224,
+     "name": "vetch",
+     "title": "Vetch",
+     "color_hint": "00AF4B",
+     "description": "NASS code 224, \"Vetch\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 225,
+     "name": "dbl_crop_winwht_corn",
+     "title": "Dbl Crop WinWht/Corn",
+     "color_hint": "FFD300",
+     "description": "NASS code 225, \"Dbl Crop WinWht/Corn\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 226,
+     "name": "dbl_crop_oats_corn",
+     "title": "Dbl Crop Oats/Corn",
+     "color_hint": "FFD300",
+     "description": "NASS code 226, \"Dbl Crop Oats/Corn\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 227,
+     "name": "lettuce",
+     "title": "Lettuce",
+     "color_hint": "FF6666",
+     "description": "NASS code 227, \"Lettuce\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 228,
+     "name": "dbl_crop_triticale_corn",
+     "title": "Dbl Crop Triticale/Corn",
+     "color_hint": "000000",
+     "description": "NASS code 228, \"Dbl Crop Triticale/Corn\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 229,
+     "name": "pumpkins",
+     "title": "Pumpkins",
+     "color_hint": "FF6666",
+     "description": "NASS code 229, \"Pumpkins\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 230,
+     "name": "dbl_crop_lettuce_durum_wht",
+     "title": "Dbl Crop Lettuce/Durum Wht",
+     "color_hint": "896254",
+     "description": "NASS code 230, \"Dbl Crop Lettuce/Durum Wht\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 231,
+     "name": "dbl_crop_lettuce_cantaloupe",
+     "title": "Dbl Crop Lettuce/Cantaloupe",
+     "color_hint": "FF6666",
+     "description": "NASS code 231, \"Dbl Crop Lettuce/Cantaloupe\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 232,
+     "name": "dbl_crop_lettuce_cotton",
+     "title": "Dbl Crop Lettuce/Cotton",
+     "color_hint": "FF2626",
+     "description": "NASS code 232, \"Dbl Crop Lettuce/Cotton\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 233,
+     "name": "dbl_crop_lettuce_barley",
+     "title": "Dbl Crop Lettuce/Barley",
+     "color_hint": "E2007C",
+     "description": "NASS code 233, \"Dbl Crop Lettuce/Barley\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 234,
+     "name": "dbl_crop_durum_wht_sorghum",
+     "title": "Dbl Crop Durum Wht/Sorghum",
+     "color_hint": "FF9E0B",
+     "description": "NASS code 234, \"Dbl Crop Durum Wht/Sorghum\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 235,
+     "name": "dbl_crop_barley_sorghum",
+     "title": "Dbl Crop Barley/Sorghum",
+     "color_hint": "FF9E0B",
+     "description": "NASS code 235, \"Dbl Crop Barley/Sorghum\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 236,
+     "name": "dbl_crop_winwht_sorghum",
+     "title": "Dbl Crop WinWht/Sorghum",
+     "color_hint": "A57000",
+     "description": "NASS code 236, \"Dbl Crop WinWht/Sorghum\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 237,
+     "name": "dbl_crop_barley_corn",
+     "title": "Dbl Crop Barley/Corn",
+     "color_hint": "FFD300",
+     "description": "NASS code 237, \"Dbl Crop Barley/Corn\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 238,
+     "name": "dbl_crop_winwht_cotton",
+     "title": "Dbl Crop WinWht/Cotton",
+     "color_hint": "A57000",
+     "description": "NASS code 238, \"Dbl Crop WinWht/Cotton\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 239,
+     "name": "dbl_crop_soybeans_cotton",
+     "title": "Dbl Crop Soybeans/Cotton",
+     "color_hint": "267000",
+     "description": "NASS code 239, \"Dbl Crop Soybeans/Cotton\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 240,
+     "name": "dbl_crop_soybeans_oats",
+     "title": "Dbl Crop Soybeans/Oats",
+     "color_hint": "267000",
+     "description": "NASS code 240, \"Dbl Crop Soybeans/Oats\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 241,
+     "name": "dbl_crop_corn_soybeans",
+     "title": "Dbl Crop Corn/Soybeans",
+     "color_hint": "FFD300",
+     "description": "NASS code 241, \"Dbl Crop Corn/Soybeans\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 242,
+     "name": "blueberries",
+     "title": "Blueberries",
+     "color_hint": "000099",
+     "description": "NASS code 242, \"Blueberries\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 243,
+     "name": "cabbage",
+     "title": "Cabbage",
+     "color_hint": "FF6666",
+     "description": "NASS code 243, \"Cabbage\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 244,
+     "name": "cauliflower",
+     "title": "Cauliflower",
+     "color_hint": "FF6666",
+     "description": "NASS code 244, \"Cauliflower\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 245,
+     "name": "celery",
+     "title": "Celery",
+     "color_hint": "FF6666",
+     "description": "NASS code 245, \"Celery\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 246,
+     "name": "radishes",
+     "title": "Radishes",
+     "color_hint": "FF6666",
+     "description": "NASS code 246, \"Radishes\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 247,
+     "name": "turnips",
+     "title": "Turnips",
+     "color_hint": "FF6666",
+     "description": "NASS code 247, \"Turnips\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 248,
+     "name": "eggplants",
+     "title": "Eggplants",
+     "color_hint": "FF6666",
+     "description": "NASS code 248, \"Eggplants\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 249,
+     "name": "gourds",
+     "title": "Gourds",
+     "color_hint": "FF6666",
+     "description": "NASS code 249, \"Gourds\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 250,
+     "name": "cranberries",
+     "title": "Cranberries",
+     "color_hint": "FF6666",
+     "description": "NASS code 250, \"Cranberries\", in NASS's \"CROPS\" group."
+    },
+    {
+     "value": 254,
+     "name": "dbl_crop_barley_soybeans",
+     "title": "Dbl Crop Barley/Soybeans",
+     "color_hint": "267000",
+     "description": "NASS code 254, \"Dbl Crop Barley/Soybeans\", in NASS's \"CROPS\" group."
+    }
+   ]
+  },
+  "attributes": {
+   "href": "./2018_30m_cdls.tif.aux.xml",
+   "type": "application/xml",
+   "roles": [
+    "metadata"
+   ],
+   "title": "Raster attribute table (GDAL .aux.xml sidecar)",
+   "description": "NASS's class names and per-class pixel histogram, copied by GDAL from the attribute table that ships with NASS's GeoTIFF. GDAL reads it automatically when it sits beside the COG.",
+   "file:size": 20482,
+   "file:checksum": "12202108ebe8e656d2998a120dfd6879c679b487c743f7b0ad004a87b8f78a2fe10c"
+  },
+  "overview": {
+   "href": "./overview.tif",
+   "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+   "roles": [
+    "overview",
+    "visual"
+   ],
+   "title": "All classes, 2018, web overview (about 611 m at the equator)",
+   "description": "Every class, 8-bit RGBA in NASS's colours, alpha 0 elsewhere, in Web Mercator at zoom 8. Built from the COG's mode overviews by tools/make_overview.py. Its pixels are colours, not class codes: use the data asset for analysis.",
+   "file:size": 10787668,
+   "file:checksum": "1220684ddab2c7a4a9a754f33fc79232dc7edfba6fb7d2319900e65524551213b6bd",
+   "proj:code": "EPSG:3857",
+   "proj:shape": [
+    6712,
+    11387
+   ],
+   "proj:bbox": [
+    -14236855.1403,
+    2624541.8032,
+    -7273747.6116,
+    6728904.474
+   ],
+   "gsd": 611.5,
+   "proj:transform": [
+    611.49622628141,
+    0.0,
+    -14236855.140283788,
+    0.0,
+    -611.49622628141,
+    6728904.474000636
+   ],
+   "data_type": "uint8",
+   "bands": [
+    {
+     "name": "red",
+     "description": "Red of NASS's class colour"
+    },
+    {
+     "name": "green",
+     "description": "Green of NASS's class colour"
+    },
+    {
+     "name": "blue",
+     "description": "Blue of NASS's class colour"
+    },
+    {
+     "name": "alpha",
+     "description": "255 where the pixel is a class other than Background, 0 elsewhere"
+    }
+   ]
+  },
+  "overview-crops": {
+   "href": "./overview-crops.tif",
+   "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+   "roles": [
+    "visual"
+   ],
+   "title": "Crops only, 2018, web overview (about 611 m at the equator)",
+   "description": "Only the codes NASS files under \"CROPS\" (1-60, 66-80, 196-255), 8-bit RGBA in NASS's colours, alpha 0 elsewhere, in Web Mercator at zoom 8. Built from the COG's mode overviews by tools/make_overview.py. Its pixels are colours, not class codes: use the data asset for analysis.",
+   "file:size": 5687770,
+   "file:checksum": "1220572e8c58fb2daaf78d02d3a7ac1d31894b0cd0b6dc57107cde67d61da4ebb5f9",
+   "proj:code": "EPSG:3857",
+   "proj:shape": [
+    6712,
+    11387
+   ],
+   "proj:bbox": [
+    -14236855.1403,
+    2624541.8032,
+    -7273747.6116,
+    6728904.474
+   ],
+   "gsd": 611.5,
+   "proj:transform": [
+    611.49622628141,
+    0.0,
+    -14236855.140283788,
+    0.0,
+    -611.49622628141,
+    6728904.474000636
+   ],
+   "data_type": "uint8",
+   "bands": [
+    {
+     "name": "red",
+     "description": "Red of NASS's class colour"
+    },
+    {
+     "name": "green",
+     "description": "Green of NASS's class colour"
+    },
+    {
+     "name": "blue",
+     "description": "Blue of NASS's class colour"
+    },
+    {
+     "name": "alpha",
+     "description": "255 where the pixel is a crop class, 0 elsewhere"
+    }
+   ]
+  },
+  "source": {
+   "href": "https://www.nass.usda.gov/sites/default/files/Research_and_Science/Cropland/Release/datasets/2018_30m_cdls.zip",
+   "type": "application/zip",
+   "roles": [
+    "source"
+   ],
+   "title": "NASS's 2018 national 30 m CDL zip (linked in place)",
+   "description": "The zip this item was converted from, on NASS's release page. It holds the GeoTIFF, its attribute table and NASS's metadata. A zip member is deflated, so it cannot be read by range.",
+   "file:size": 1873535968,
+   "file:checksum": "122006fe3490743f842d7299bad54e33b18d5e2e632e0217f06bf14aa92e892fbc32"
+  },
+  "metadata-html": {
+   "href": "./metadata/Metadata_Cropland-Data-Layer.htm",
+   "type": "text/html",
+   "roles": [
+    "metadata"
+   ],
+   "title": "NASS CDL metadata page (HTML, the generic page shipped in the zips through 2021)",
+   "description": "Copied unchanged from NASS's 2018 zip (`Metadata_Cropland-Data-Layer.htm`).",
+   "file:size": 38310,
+   "file:checksum": "12207d81dd9371a3ba894460b49c8154ba7f1938adece0def6188f47dbd00264eda5"
+  }
+ }
+}

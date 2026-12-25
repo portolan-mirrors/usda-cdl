@@ -1,0 +1,25 @@
+{
+ "version": 8,
+ "name": "Cropland Data Layer 2025: all classes",
+ "metadata": {
+  "portolan:description": "The 2025 CDL web overview: every class in NASS's colour table; Background is transparent. Needs maplibre-cog-protocol for cog:// sources."
+ },
+ "sources": {
+  "cdl": {
+   "type": "raster",
+   "tileSize": 256,
+   "url": "cog://https://data.source.coop/portolan-mirrors/usda-cdl/cdl-30m/resampled-from-10m/cdl-2025/overview.tif",
+   "attribution": "USDA National Agricultural Statistics Service, Cropland Data Layer"
+  }
+ },
+ "layers": [
+  {
+   "id": "cdl",
+   "type": "raster",
+   "source": "cdl",
+   "paint": {
+    "raster-resampling": "nearest"
+   }
+  }
+ ]
+}

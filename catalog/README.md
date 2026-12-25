@@ -1,32 +1,13 @@
-# Example Catalog
+# USDA NASS Cropland Data Layer
 
-TODO(setup): replace this file. It is the front door to the published catalog,
-the page people land on at the public base URL. It is not the same document as
-the README in the repository root, which is never published.
+[Open in data browser](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/usda-cdl/catalog.json) · [Source repository](https://github.com/portolan-mirrors/usda-cdl) · [Report a problem](https://github.com/portolan-mirrors/usda-cdl/issues) · [Hosting repository](https://source.coop/portolan-mirrors/usda-cdl)
 
-## What is here
+The [Cropland Data Layer](https://www.nass.usda.gov/Research_and_Science/Cropland/sarsfaqs2.php) is the USDA National Agricultural Statistics Service's yearly map of crops and land cover across the conterminous United States, made from satellite imagery and trained on farmers' reports to the Farm Service Agency. NASS's FAQ: "The program began in 1997 with limited coverage and in 2008 forward expanded coverage to the entire Continental United States." This catalog mirrors every national 30 m year as cloud-optimized GeoTIFFs that any GDAL, rasterio or browser client can read by range, which NASS's zipped downloads cannot be.
 
-TODO(setup): the datasets, in one paragraph. Say what each collection covers,
-the area and the time range, and what a reader can do with it.
+| Collection | Contents | Docs |
+|---|---|---|
+| [Cropland Data Layer, 30 m, annual](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/usda-cdl/cdl-30m/collection.json) | 18 yearly items, 2008 to 2025 | [README](cdl-30m/README.md) · [AGENTS](cdl-30m/AGENTS.md) |
 
-## License
+Public domain, from NASS. The collection README has the class dictionary, NASS's accuracy statements and caveats, and the citation. The agent guide is [AGENTS.md](AGENTS.md).
 
-TODO(setup): the SPDX identifier, or `other` with a link to the terms. Say who
-holds the rights and what a reuser has to attribute.
-
-## Provenance
-
-TODO(setup): where the data came from. Say whether this catalog is the official
-publication from the producing organization, or a mirror of someone else's data.
-If it is a mirror, link the upstream and say how often it syncs.
-
-## Access
-
-TODO(setup): one query someone can run without downloading anything, against a
-real published file. Run it before you paste it.
-
-```sql
--- Example shape. Replace the URL and the columns with your own.
-INSTALL spatial; LOAD spatial; INSTALL httpfs; LOAD httpfs;
-SELECT count(*) FROM 'https://example.invalid/prefix/collection/data.parquet';
-```
+The mirror is maintained in [portolan-mirrors/usda-cdl](https://github.com/portolan-mirrors/usda-cdl), which checks NASS's release page every week and adds each new year. Contact: nissim@radiant.earth.

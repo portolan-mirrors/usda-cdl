@@ -1,0 +1,38 @@
+{
+ "version": 8,
+ "name": "Cropland Data Layer 2025: crops only",
+ "metadata": {
+  "portolan:description": "The 2025 CDL web overview: the codes NASS files under \"CROPS\" (1-60, 66-80, 196-255) over Esri World Light Gray; other classes are transparent. Needs maplibre-cog-protocol for cog:// sources."
+ },
+ "sources": {
+  "basemap": {
+   "type": "raster",
+   "tileSize": 256,
+   "attribution": "Esri, HERE, Garmin, (c) OpenStreetMap contributors",
+   "tiles": [
+    "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+   ]
+  },
+  "cdl": {
+   "type": "raster",
+   "tileSize": 256,
+   "url": "cog://https://data.source.coop/portolan-mirrors/usda-cdl/cdl-30m/resampled-from-10m/cdl-2025/overview-crops.tif",
+   "attribution": "USDA National Agricultural Statistics Service, Cropland Data Layer"
+  }
+ },
+ "layers": [
+  {
+   "id": "basemap",
+   "type": "raster",
+   "source": "basemap"
+  },
+  {
+   "id": "cdl",
+   "type": "raster",
+   "source": "cdl",
+   "paint": {
+    "raster-resampling": "nearest"
+   }
+  }
+ ]
+}
