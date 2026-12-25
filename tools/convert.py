@@ -213,8 +213,8 @@ def compare(src_path: Path, cog_path: Path, threads: int) -> np.ndarray:
     with rasterio.open(src_path) as src:
         height, width = src.height, src.width
     # 256 rows: each worker holds two strips and bincount's int64 copy of
-    # one, about 0.4 GB on the widest grid, so memory stays bounded at any
-    # thread count.
+    # one, about 0.4 GB on the widest grid. At most 8 workers read at once,
+    # so the check stays near 3 GB however many threads the COG writer used.
     rows = 256
     bands = [(r, min(rows, height - r)) for r in range(0, height, rows)]
 
@@ -230,7 +230,7 @@ def compare(src_path: Path, cog_path: Path, threads: int) -> np.ndarray:
         return np.bincount(y.ravel(), minlength=256)
 
     t0 = time.time()
-    with ThreadPoolExecutor(threads) as pool:
+    with ThreadPoolExecutor(min(threads, 8)) as pool:
         counts = sum(pool.map(one, bands))
     print(f"  every pixel equal ({height:,} x {width:,}), {time.time() - t0:.0f} s", flush=True)
     return counts

@@ -218,14 +218,49 @@ def slug(name: str) -> str:
 def all_classes(years: list[Year]) -> list[dict]:
     """Every code any year names, with the newest year's name and colour. Names
     never change (name_changes holds the build back if one does), but colours
-    do: NASS's embedded colour tables differ by a level or two between years,
-    and a few codes are black in early years. Each item keeps its own year's
-    colours in its data asset's classification:classes."""
+    do, slightly in most years and outright for a few codes (colour_note says
+    which). Each item keeps its own year's colours in its data asset's
+    classification:classes."""
     seen: dict[int, dict] = {}
     for y in sorted(years, key=lambda y: y.year):
         for c in y.classes:
             seen[c["value"]] = c
     return [class_entry(seen[v]) for v in sorted(seen)]
+
+
+def colour_note(years: list[Year]) -> str:
+    """What the state files say about colour changes between years, as prose."""
+    def channels(rgb: str) -> tuple[int, ...]:
+        return tuple(int(rgb[i:i + 2], 16) for i in (0, 2, 4))
+
+    newest: dict[int, str] = {}
+    for y in sorted(years, key=lambda y: y.year):
+        for c in y.classes:
+            newest[c["value"]] = c["rgb"]
+    small = black = 0
+    outright: dict[int, list[int]] = {}
+    for v, rgb in newest.items():
+        ref = channels(rgb)
+        varied = False
+        for y in years:
+            c = next((c for c in y.classes if c["value"] == v), None)
+            if c is None or c["rgb"] == rgb:
+                continue
+            varied = True
+            if c["rgb"] == "000000":
+                black += 1
+            elif max(abs(a - b) for a, b in zip(channels(c["rgb"]), ref)) > 16:
+                outright.setdefault(v, []).append(y.year)
+        small += varied
+    parts = [f"{small} of {len(newest)} codes have a colour in some year that differs from "
+             "the newest year's, almost always by a few levels"]
+    if black:
+        parts.append("some codes are black (`#000000`) in early years")
+    if outright:
+        parts.append("and " + ", ".join(
+            f"code {v} has another colour in {', '.join(map(str, ys))}"
+            for v, ys in sorted(outright.items())))
+    return "; ".join(parts) + "."
 
 
 def name_changes(years: list[Year]) -> list[str]:
@@ -649,7 +684,7 @@ from rasterio.warp import transform_geom
 from rasterio.windows import from_bounds
 
 # The 2023 item's COG, from the item index.
-href = duckdb.sql("""
+href = duckdb.execute("""
     SELECT assets.data.href FROM read_parquet('{items}')
     WHERE id = 'cdl-2023'
 """).fetchone()[0]
@@ -746,12 +781,10 @@ def collection_readme(years: list[Year], story: dict | None) -> str:
         "NASS also publishes it as a spreadsheet "
         f"([cdl_codes_names.xlsx]({CODES_XLSX})). NASS's FAQ: \"All category codes, class names "
         "and legend colors are standardized and consistent for all states and all years of "
-        "the Cropland Data Layer Program.\" Codes and names are. Colours are close but not "
-        "identical: the colour tables embedded in the GeoTIFFs differ by one or two levels "
-        "between years (corn is `#FFD300` through 2022 and `#FFD200` from 2023), and in early "
-        "years a few codes are black (`#000000`). The table shows the newest year's colours; "
-        "each item's `classification:classes` has its own year's exact colours. Codes with "
-        "no name in any year are not listed. "
+        "the Cropland Data Layer Program.\" Codes and names are. Colours are not identical: "
+        + colour_note(years) + " The table shows the newest year's colours; each item's "
+        "`classification:classes` has its own year's exact colours. Codes with no name in "
+        "any year are not listed. "
         "\"Years present\" counts years with at least one pixel of the class.",
         "",
         legend_table(years),

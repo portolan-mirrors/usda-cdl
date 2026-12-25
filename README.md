@@ -128,9 +128,11 @@ GeoTIFF (up to 3.4 GB) on disk, then the GeoTIFF and the COG (about 1.8 GB):
 repository's build VM, limited to 4 threads like a GitHub-hosted runner, the
 conversion of 2010 took 2 min 54 s and 1.7 GB of memory, and the pixel check
 took under 1 min. That fits a standard GitHub-hosted runner, so the sync
-converts in CI. Before converting, `tools/sync.py` checks for 10 GB of free
-disk. With less, it converts nothing and the workflow opens a "Manual rebuild
-needed" issue. To rebuild a year by hand on a larger machine:
+converts in CI. Before converting anything, `tools/sync.py` checks the free
+disk for all due years at once: 10 GB of scratch for converting, plus 2.5 GB
+for each due year's COG and overviews (12.5 GB for one year when both share
+a filesystem). With less, it converts nothing and the workflow opens a
+"Manual rebuild needed" issue. To rebuild a year by hand on a larger machine:
 
 ```bash
 python tools/sync.py --year 2026 --work /scratch/cdl
@@ -143,9 +145,13 @@ git push origin main
 
 Push right after the publish: until `state/` on main has the year, the bucket
 is ahead of main, `publish.yml` refuses to publish, and the next sync treats
-the year as new again. If NASS reissues 2023, also run `python
-tools/story_county.py` and rebuild: the collection README quotes that
-recipe's output for 2023, and the docs check fails until the quote matches.
+the year as new again.
+
+If NASS reissues 2023, the collection README's quote of the Story County
+recipe goes stale, and the docs check fails until it matches. After the
+reissued year is published, run `python tools/story_county.py` (it reads the
+published COG), then `python tools/build_catalog.py`, then commit
+`tools/story_county.json` and `catalog/` and push.
 
 GitHub disables a scheduled workflow after 60 days without repository
 activity, and NASS is quiet for most of the year. Check the Actions tab each

@@ -502,7 +502,8 @@ def main() -> int:
     parser.add_argument(
         "--force",
         action="store_true",
-        help="re-upload everything; skip the remote listing",
+        help="upload every local file whatever the listing says; the bucket is still "
+        "listed when declared files are missing locally, to check they are published",
     )
     parser.add_argument(
         "--via-proxy",
