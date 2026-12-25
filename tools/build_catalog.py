@@ -180,6 +180,13 @@ class Year:
         self.title = f"Cropland Data Layer {self.year}, 30 m"
 
     @property
+    def updated(self) -> str:
+        """When this year's published files last changed: the conversion, or
+        a later rewrite of the sidecar alone (convert.py --sidecar-only)."""
+        aux = self.state.get("aux") or {}
+        return max(self.state["converted"], aux.get("written", ""))
+
+    @property
     def classes(self) -> list[dict]:
         return self.state["classes"]
 
@@ -600,7 +607,7 @@ def collection_for(years: list[Year], thumb: Path) -> dict:
             data = p.read_bytes()
             assets[key]["file:size"] = len(data)
             assets[key]["file:checksum"] = "1220" + hashlib.sha256(data).hexdigest()
-    updated = max(y.state["converted"] for y in years)
+    updated = max(y.updated for y in years)
     return {
         "type": "Collection",
         "stac_version": "1.1.0",
@@ -1066,7 +1073,7 @@ def era_catalog(era: dict, ys: list[Year]) -> dict:
         "title": era["title"],
         "description": (f"{era['method']} Items {ys[0].year} to {ys[-1].year}. Read the "
                         "[agent guide](AGENTS.md)."),
-        "updated": max(y.state["converted"] for y in ys),
+        "updated": max(y.updated for y in ys),
         "links": [
             {"rel": "root", "href": "../../catalog.json", "type": "application/json",
              "title": "USDA NASS Cropland Data Layer"},
@@ -1093,7 +1100,7 @@ def root_catalog(years: list[Year]) -> dict:
             f"conterminous United States: every national 30 m year from {years[0].year} to "
             f"{years[-1].year} as cloud-optimized GeoTIFFs with NASS's class codes and colours. "
             "Read the [agent guide](AGENTS.md) before you query."),
-        "updated": max(y.state["converted"] for y in years),
+        "updated": max(y.updated for y in years),
         "links": [
             {"rel": "root", "href": "./catalog.json", "type": "application/json",
              "title": "USDA NASS Cropland Data Layer"},

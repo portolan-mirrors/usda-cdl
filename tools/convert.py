@@ -11,9 +11,13 @@ Steps, for one year:
 4. Write the COG with ``gdal_translate -of COG``: DEFLATE, 512 px blocks,
    mode-resampled internal overviews, nodata 0 (NASS's "Background"), the CRS
    tagged as EPSG:5070, the colour table kept, and band statistics (min,
-   max, mean, stddev, valid percent) embedded, which Portolan requires; for
-   class codes only the valid percent means much. GDAL writes the attribute
-   table to a ``.tif.aux.xml`` sidecar, published next to the COG.
+   max, mean, stddev, valid percent) recomputed with ``-stats`` and
+   embedded, which Portolan requires; for class codes only the valid percent
+   means much. GDAL then leaves a ``.tif.aux.xml`` sidecar whose attribute
+   table has only the name columns, so convert.py replaces that table with
+   NASS's whole one (every column and row, read with gdalinfo from the source
+   GeoTIFF) and checks it by reading it back through GDAL. The sidecar is
+   published next to the COG.
 5. Compare every pixel of the COG with the source, block by block, and count
    the pixels of each class on the way. Any difference stops the run.
 6. Hash the outputs and write ``state/cdl-<year>.json``, which is all that
@@ -418,7 +422,8 @@ def main() -> int:
                          "existing state")
     ap.add_argument("--sidecar-only", action="store_true",
                     help="only rewrite an existing COG's sidecar with NASS's full table, "
-                         "from the extracted GeoTIFF in --work, and update the state")
+                         "from the extracted GeoTIFF in --work (or the sidecar already "
+                         "there), and update the state")
     ap.add_argument("--keep", action="store_true",
                     help="keep the zip and the extracted GeoTIFF")
     args = ap.parse_args()
@@ -439,11 +444,17 @@ def main() -> int:
             cog = args.out / str(year) / state["cog"]["name"]
             if digests(cog)["sha256"] != state["cog"]["sha256"]:
                 raise SystemExit(f"{cog} is not the COG the state describes")
-            rat = gdalinfo(tif)["rat"]
+            # The extracted GeoTIFF when it is still here; otherwise the table
+            # already beside the COG (a scratch disk that was wiped), which
+            # must still have more than the name columns.
+            rat = gdalinfo(tif if tif.exists() else cog)["rat"]
+            if not tif.exists() and len(rat["fieldDefn"]) < 2:
+                raise SystemExit(f"{year}: no extracted GeoTIFF in {tif.parent}, and the "
+                                 "existing sidecar holds only the name column")
             write_sidecar(cog, rat)
             check_sidecar(cog, rat)
             aux = Path(str(cog) + ".aux.xml")
-            state["aux"] = {"name": aux.name, **digests(aux)}
+            state["aux"] = {"name": aux.name, **digests(aux), "written": now()}
             path.write_text(json.dumps(state, indent=1) + "\n")
             print(f"{year}: sidecar rewritten ({state['aux']['size']:,} bytes)")
             continue
