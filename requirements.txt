@@ -7,4 +7,4 @@ pillow>=11
 pyarrow>=20
 pyyaml>=6
 rasterio>=1.4
-rustac>=0.9
+rustac==0.9.19  # pinned: it writes items.parquet, whose checksum collection.json records

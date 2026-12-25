@@ -65,8 +65,6 @@ EXT = {
     "contacts": "https://stac-extensions.github.io/contacts/v1.0.0/schema.json",
 }
 COG = "image/tiff; application=geotiff; profile=cloud-optimized"
-ACRE_M2 = 4046.8564224          # one international acre in square metres
-PIXEL_ACRES = 900 / ACRE_M2     # a 30 x 30 m pixel
 
 # NASS's production methods, from its FAQ: "Beginning in 2024, the CDL
 # spatial resolution has increased to 10-meters. The 2008 to 2023 CDLs have a
@@ -218,9 +216,11 @@ def slug(name: str) -> str:
 
 
 def all_classes(years: list[Year]) -> list[dict]:
-    """Every code any year names, with the newest year's name and colour. NASS:
-    codes, names and colours are "standardized and consistent for all states and
-    all years"; the check below holds the build back if a name ever changes."""
+    """Every code any year names, with the newest year's name and colour. Names
+    never change (name_changes holds the build back if one does), but colours
+    do: NASS's embedded colour tables differ by a level or two between years,
+    and a few codes are black in early years. Each item keeps its own year's
+    colours in its data asset's classification:classes."""
     seen: dict[int, dict] = {}
     for y in sorted(years, key=lambda y: y.year):
         for c in y.classes:
@@ -303,6 +303,8 @@ def item_for(y: Year) -> dict:
             "file:checksum": multihash(ov["sha256"]),
             "proj:code": "EPSG:3857",
             "proj:shape": ov["shape"],
+            "proj:bbox": grid_bbox(ov),
+            "gsd": grid_gsd(ov),
             "proj:transform": ov["transform"],
             "data_type": "uint8",
             "bands": rgba_bands(crops),
@@ -372,12 +374,27 @@ def item_for(y: Year) -> dict:
     }
 
 
+def grid_bbox(grid: dict) -> list[float]:
+    """[minx, miny, maxx, maxy] of a north-up grid, in its own CRS."""
+    a, _, c, _, e, f = grid["transform"][:6]
+    rows, cols = grid["shape"]
+    return [round(c, 4), round(f + e * rows, 4), round(c + a * cols, 4), round(f, 4)]
+
+
+def grid_gsd(grid: dict) -> float:
+    """The grid's pixel size in its CRS units (for Web Mercator, metres at the equator)."""
+    return round(grid["transform"][0], 2)
+
+
 def rgba_bands(crops: bool) -> list[dict]:
     where = "a crop class" if crops else "a class other than Background"
     return [{"name": "red", "description": "Red of NASS's class colour"},
             {"name": "green", "description": "Green of NASS's class colour"},
             {"name": "blue", "description": "Blue of NASS's class colour"},
             {"name": "alpha", "description": f"255 where the pixel is {where}, 0 elsewhere"}]
+
+
+GENERIC_META = "Metadata_Cropland-Data-Layer.htm"  # identical in every zip that has it
 
 
 def doc_asset(name: str, year: int) -> tuple[str, str, list[str], str]:
@@ -390,8 +407,10 @@ def doc_asset(name: str, year: int) -> tuple[str, str, list[str], str]:
     if low.endswith((".htm", ".html")):
         if "fgdc" in low:
             return "fgdc-html", "text/html", ["metadata"], f"NASS FGDC metadata, {year} (HTML)"
-        return "metadata-html", "text/html", ["metadata"], \
-            "NASS CDL metadata page (HTML, the generic page shipped in the 2008 to 2022 zips)"
+        if name == GENERIC_META:
+            return "metadata-html", "text/html", ["metadata"], \
+                "NASS CDL metadata page (HTML, the generic page shipped in the zips through 2021)"
+        return "metadata-html", "text/html", ["metadata"], f"NASS CDL metadata page, {year} (HTML)"
     if low.endswith(".txt"):
         return "readme", "text/plain", ["metadata"], f"NASS ReadMe for the {year} 30 m CDL"
     raise SystemExit(f"unexpected document {name}")
@@ -437,6 +456,8 @@ def collection_for(years: list[Year], thumb: Path) -> dict:
             "end_datetime": latest.end,
             "proj:code": "EPSG:3857",
             "proj:shape": ov["overview"]["shape"],
+            "proj:bbox": grid_bbox(ov["overview"]),
+            "gsd": grid_gsd(ov["overview"]),
             "proj:transform": ov["overview"]["transform"],
             "data_type": "uint8",
             "bands": rgba_bands(False),
@@ -725,7 +746,12 @@ def collection_readme(years: list[Year], story: dict | None) -> str:
         "NASS also publishes it as a spreadsheet "
         f"([cdl_codes_names.xlsx]({CODES_XLSX})). NASS's FAQ: \"All category codes, class names "
         "and legend colors are standardized and consistent for all states and all years of "
-        "the Cropland Data Layer Program.\" Codes with no name in any year are not listed. "
+        "the Cropland Data Layer Program.\" Codes and names are. Colours are close but not "
+        "identical: the colour tables embedded in the GeoTIFFs differ by one or two levels "
+        "between years (corn is `#FFD300` through 2022 and `#FFD200` from 2023), and in early "
+        "years a few codes are black (`#000000`). The table shows the newest year's colours; "
+        "each item's `classification:classes` has its own year's exact colours. Codes with "
+        "no name in any year are not listed. "
         "\"Years present\" counts years with at least one pixel of the class.",
         "",
         legend_table(years),
@@ -895,8 +921,9 @@ def era_docs(era: dict, ys: list[Year]) -> tuple[str, str]:
     if era["id"] == "classified-30m":
         agents_body = [
             "These zips carried an ERDAS `.aux` with the attribute table (Histogram, "
-            "Class_Names) and, through 2022, NASS's generic metadata page "
-            "(`metadata-html` asset); 2023 has per-year FGDC and ISO 19115 files.",
+            "Class_Names) and a metadata page (`metadata-html` asset): through 2021 the same "
+            "generic page every year, in 2022 a page for that year. 2023 has per-year FGDC "
+            "and ISO 19115 files.",
             "NASS recoded the archive through 2013 in 2014 (code 176 Grass/Pasture replaced "
             "62, 171 and 181), so codes are comparable across these years.",
         ]
